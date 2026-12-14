@@ -360,7 +360,7 @@ function render() {
   document.querySelectorAll("#nav a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + r));
   $("#view").innerHTML = ({ home: vHome, team: vTeam, vac: vVac })[r]();
   const sc = $("#tmwrap"), td = sc && sc.querySelector("thead .td"); if (td) sc.scrollLeft = Math.max(0, td.offsetLeft - 140);
-  $("#foot").innerHTML = `${P().M.approved ? "График утверждён " + esc(P().M.approved) + "." : "График ещё не утверждён" + (P().M.drafted ? ", составлен " + esc(P().M.drafted) : "") + "."} Время по часам вашего устройства. ${dbOk ? "Аватарки, отпуска и отметки сохраняются на всех ваших устройствах." : "Аватарки, отпуска и отметки сейчас сохраняются только в этом браузере."}`;
+  $("#foot").innerHTML = `${P().M.approved ? "График утверждён " + esc(P().M.approved) + "." : "График ещё не утверждён" + (P().M.drafted ? ", составлен " + esc(P().M.drafted) : "") + "."} Время по часам вашего устройства. ${dbOk ? "Аватарки, комментарии, отпуска и отметки общие для всей команды." : "Аватарки, отпуска и отметки сейчас сохраняются только в этом браузере."}`;
   renderWA(); if (sheetOpen) (sheetMode === "day" ? renderDay() : renderSheet());
   tick();
 }
@@ -602,7 +602,14 @@ let lastMin = new Date().getMinutes();
 setInterval(() => { const m = new Date().getMinutes(); if (m !== lastMin && !document.activeElement?.matches?.("select,input") && !avEdit) { lastMin = m; const y = scrollY, sc = $("#tmwrap")?.scrollLeft; render(); scrollTo(0, y); if (sc != null && $("#tmwrap")) $("#tmwrap").scrollLeft = sc; } }, 5000);
 
 /* ---------- база: на claude.ai своя, на GitHub — Firebase ---------- */
-const FIREBASE = null; // сюда вставляется firebaseConfig из консоли Firebase
+const FIREBASE = { // firebaseConfig из консоли Firebase (не секрет)
+  apiKey: "AIzaSyAmiPUhW86ZxMZ1LM2WtA_qWLiWWKj_h2g",
+  authDomain: "grafik-tp.firebaseapp.com",
+  projectId: "grafik-tp",
+  storageBucket: "grafik-tp.firebasestorage.app",
+  messagingSenderId: "277185364785",
+  appId: "1:277185364785:web:9509f7e3c5e46c0547a610"
+};
 const loadJs = src => new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
 async function fbInit() {
   if (!FIREBASE) return null;
