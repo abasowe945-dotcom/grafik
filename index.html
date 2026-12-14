@@ -179,7 +179,9 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .tl i.gap{background:repeating-linear-gradient(45deg,var(--red) 0 6px,transparent 6px 12px)}
 .hours{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
 .wnav{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px}
-.wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wstrip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 6px;margin:0 -2px;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}.wstrip::-webkit-scrollbar{display:none}
+.wstrip.drag{scroll-snap-type:none;cursor:grabbing;user-select:none}.wstrip .wd7{flex:0 0 calc((100% - 36px) / 7);scroll-snap-align:center}
+.wmon{flex:1;text-align:center;font-weight:600}.wnav{gap:8px}
 .wd7{position:relative;border:0;border-radius:14px;background:var(--off);min-height:118px;padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;overflow:hidden}
 .wd7 .dn{font-weight:700;font-size:18px;line-height:1}.wd7 .wdn{font-size:11px;color:var(--mut)}.wd7.we .dn{color:var(--red)}
 .wd7.past{opacity:.55}.wd7.today{box-shadow:0 0 0 3px var(--blue)}.wd7[aria-pressed=true]{outline:2px solid var(--blued);outline-offset:2px}
@@ -192,7 +194,7 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .tr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px}.tr.in{background:var(--t-home)}.tr.out{background:var(--t-offd)}.tr.done{opacity:.5}
 .tr .arr{font-weight:800;font-size:20px;width:16px;text-align:center}.tr.in .arr{color:var(--c-home)}.tr.out .arr{color:var(--c-offd)}.trn{flex:1;min-width:0}
 .wme{background:var(--sky);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:6px}.wme .big{font-size:18px}.wme .ok{color:var(--c-home);font-weight:600}.wme .cd{font-weight:700;color:var(--blued)}
-@media(max-width:560px){.wstrip{gap:3px}.wd7{min-height:92px;padding:5px;border-radius:10px}.wd7 .dn{font-size:15px}.wa-av{width:17px;height:17px;font-size:8px}.wa-av .ar{width:11px;height:11px;font-size:8px;line-height:11px;right:-3px;bottom:-3px;border-width:1px}.wd7 .tin{font-size:11px}.wd7 .small{font-size:10px}}
+@media(max-width:560px){.wstrip{gap:3px}.wstrip .wd7{flex-basis:calc((100% - 18px) / 7)}.wd7{min-height:92px;padding:5px;border-radius:10px}.wd7 .dn{font-size:15px}.wa-av{width:17px;height:17px;font-size:8px}.wa-av .ar{width:11px;height:11px;font-size:8px;line-height:11px;right:-3px;bottom:-3px;border-width:1px}.wd7 .tin{font-size:11px}.wd7 .small{font-size:10px}}
 .ho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ho .t{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
 @media(max-width:560px){.ho{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.ho .t{grid-column:1/-1}}
@@ -405,7 +407,7 @@ let mk = D[curKey] ? curKey : keys[keys.length - 1];
 let me = ls.get("me", CONFIG.defaultMe);
 let own = ls.get("own", null), ovr = ls.get("ovr", null), done = ls.get("done", {}), vacs = ls.get("vacs", {}), vcfg = ls.get("vcfg", {}), uid = null;
 if (!own || !ovr) { const old = ls.get("av2", {}), m0 = ls.get("me", CONFIG.defaultMe); own = own || {}; ovr = ovr || {}; Object.entries(old).forEach(([k, v]) => { if (k === m0) own[k] = own[k] || v; else ovr[k] = ovr[k] || v; }); ls.set("own", own); ls.set("ovr", ovr); }
-let dbOk = false, db = null, selDay = null, waMin = ls.get("waMin", innerWidth < 700), sheetTab = "mine", waOff = 0, waSel = null, sheetOpen = false, sheetMode = "wa", openDayN = 1, draftImg = null, avEdit = null;
+let dbOk = false, db = null, selDay = null, waMin = ls.get("waMin", innerWidth < 700), sheetTab = "mine", waOff = 0, waSel = null, waScroll = null, sheetOpen = false, sheetMode = "wa", openDayN = 1, draftImg = null, avEdit = null;
 let cmts = ls.get("cmts", {}), notes = ls.get("notes", {});
 
 const P = () => D[mk];
@@ -714,8 +716,8 @@ function renderSheet() {
   const dayOf = t => +new Date(new Date(t).setHours(0, 0, 0, 0)), shift = t => +new Date(new Date(t).setDate(new Date(t).getDate() + 0));
   const addD = (t, n) => { const x = new Date(t); x.setDate(x.getDate() + n); return +x; };
   const isMe = h => (h.inn || "").startsWith(me + ":") || (h.alts || []).some(a => a.startsWith(me + ":"));
-  const center = addD(t0, waOff * 7), days = Array.from({ length: 7 }, (_, i) => addD(center, i - 3));
-  if (waSel == null || waSel < days[0] || waSel > days[6]) waSel = waOff ? center : t0;
+  const days = Array.from({ length: 121 }, (_, i) => addD(t0, i - 60));
+  if (waSel == null) waSel = t0;
   const hOn = t => AH.filter(h => dayOf(h.at) === t);
   const probsOn = t => AS.filter(g => (g.lack > 0 || g.gap) && dayOf(g.a) === t);
   const avA = (k, dir, dim) => { const p = k.split(":")[0], a = avOf(p); return `<span class="wa-av${dim ? " dim" : ""}" style="background:${esc(a.c)}" title="${esc(devName(k))}">${avIn(a)}<i class="ar ${dir}">${dir === "up" ? "↑" : "↓"}</i></span>`; };
@@ -724,8 +726,8 @@ function renderSheet() {
     if (boss) { const ins = hs.flatMap(h => [avA(h.inn, "up"), ...(h.alts || []).map(a => avA(a, "up", 1))]), outs = hs.filter(h => h.out).map(h => avA(h.out, "dn"));
       inner = `${ins.length ? `<span class="wgo">${ins.join("")}</span>` : ""}${outs.length ? `<span class="wout">${outs.join("")}</span>` : ""}`; }
     else { const mh = hs.filter(isMe); if (mh.length) { cls.push("mine"); inner = `<span class="tin">↑ ${mh.map(h => hm(h.at)).join(", ")}</span>${mh.some(h => !h.inn.startsWith(me + ":")) ? `<span class="small">или ты, или ${esc(nameOf(mh[0].inn.split(":")[0]))}</span>` : ""}`; } }
-    return `<button class="${cls.filter(Boolean).join(" ")}" data-wd="${t}" aria-pressed="${t === waSel}"><span class="dn">${w.getDate()}</span><span class="wdn">${WD[w.getDay()]}${w.getDate() === 1 || t === days[0] ? " · " + MON[w.getMonth()] : ""}</span>${inner}</button>`; };
-  const strip = `<div class="wnav"><button class="xb" data-woff="-1" aria-label="Неделя назад">‹</button>${waOff ? `<button class="btn ghost sm" data-woff="0">Сегодня</button>` : `<span class="small muted">сегодня в центре</span>`}<button class="xb" data-woff="1" aria-label="Неделя вперёд">›</button></div><div class="wstrip">${days.map(cell).join("")}</div>`;
+    return `<button class="${cls.filter(Boolean).join(" ")}" data-wd="${t}" aria-pressed="${t === waSel}"><span class="dn">${w.getDate()}</span><span class="wdn">${WD[w.getDay()]}${w.getDate() === 1 ? " · " + MON[w.getMonth()] : ""}</span>${inner}</button>`; };
+  const strip = `<div class="wnav"><button class="xb" data-woff="-1" aria-label="Неделя назад">‹</button><span class="wmon" id="wmon"></span><button class="btn ghost sm" data-woff="0">Сегодня</button><button class="xb" data-woff="1" aria-label="Неделя вперёд">›</button></div><div class="wstrip" id="wstrip">${days.map(cell).join("")}</div>`;
   const when = h => h.sug < h.at ? `Бочонин на работе до ${dayOf(h.sug) !== dayOf(h.at) ? esc(dm(h.sug)) + ", " : ""}${hm(h.sug)}: можно заранее` : h.offB ? "Бочонин не на смене: договориться заранее" : "в момент пересменки";
   let body;
   if (boss) {
@@ -749,7 +751,17 @@ function renderSheet() {
     <div class="slots">${sl.map((k, j) => `<div class="slot"><span class="small muted">Место ${j + 1}</span><br><b>${esc(devName(k))}</b></div>`).join("")}</div>
     ${strip}${body}
     <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Место 1 закреплено за Семеновым М.Н. (Дом): он работает почти каждый будний вечер, его не отвязывают.</li><li>Рабочий телефон у Бочонина, поэтому когда он на смене, доступ у него уже есть и место 2 ему не нужно.</li><li>Место 2 по старшинству: Семенов И.Н., потом Парников, Авелов, Шадрин. Если на смене несколько человек одного уровня, показано «кто-то из них».</li><li>Пока место занято тем, кто ещё на смене и не ниже по старшинству, его не трогают.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li><li>Страница Бочонина открывается, если в «Я» выбран он: там видно, кого привязать и кого отвязать.</li></ul></details>`;
+  const ws = $("#wstrip"); if (ws) { if (waScroll == null) wsTo(t0, false); else ws.scrollLeft = waScroll; wsMon(); ws.addEventListener("scroll", () => { waScroll = ws.scrollLeft; wsMon(); }, { passive: true }); }
 }
+const wsCellW = () => { const ws = $("#wstrip"); return ws && ws.children[1] ? ws.children[1].offsetLeft - ws.children[0].offsetLeft : 80; };
+function wsTo(t, smooth = true) { const ws = $("#wstrip"), c = ws && ws.querySelector(`[data-wd="${t}"]`); if (!c) return; ws.scrollTo({ left: c.offsetLeft - ws.offsetLeft - (ws.clientWidth - c.offsetWidth) / 2, behavior: smooth ? "smooth" : "instant" }); }
+function wsMon() { const ws = $("#wstrip"), m = $("#wmon"); if (!ws || !m) return; const cs = [...ws.children], mid = ws.scrollLeft + ws.clientWidth / 2, c = cs.find(x => x.offsetLeft - ws.offsetLeft + x.offsetWidth >= mid) || cs[0]; if (!c) return; const d = new Date(+c.dataset.wd); m.textContent = MONF[d.getMonth()] + " " + d.getFullYear(); }
+let wsWheelT = 0, wsDrag = null, wsMoved = false;
+document.addEventListener("wheel", e => { const ws = e.target.closest?.("#wstrip"); if (!ws) return; if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); const n = Date.now(); if (n - wsWheelT < 90) return; wsWheelT = n; ws.scrollBy({ left: Math.sign(e.deltaY) * wsCellW(), behavior: "smooth" }); }, { passive: false });
+document.addEventListener("pointerdown", e => { const ws = e.target.closest?.("#wstrip"); if (!ws || e.pointerType !== "mouse" || e.button !== 0) return; wsDrag = { ws, x: e.clientX, sl: ws.scrollLeft }; wsMoved = false; });
+document.addEventListener("pointermove", e => { if (!wsDrag) return; const dx = e.clientX - wsDrag.x; if (!wsMoved && Math.abs(dx) < 5) return; if (!wsMoved) { wsMoved = true; wsDrag.ws.classList.add("drag"); } wsDrag.ws.scrollLeft = wsDrag.sl - dx; });
+document.addEventListener("pointerup", () => { if (!wsDrag) return; const ws = wsDrag.ws; wsDrag = null; if (wsMoved) { ws.classList.remove("drag"); const w = wsCellW(); ws.scrollTo({ left: Math.round(ws.scrollLeft / w) * w, behavior: "smooth" }); } });
+document.addEventListener("click", e => { if (wsMoved && e.target.closest?.("#wstrip")) { e.stopPropagation(); e.preventDefault(); wsMoved = false; } }, true);
 function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; if (ccrop) { URL.revokeObjectURL(ccrop.url); ccrop = null; } } }
 
 function tick() {
@@ -786,7 +798,7 @@ document.addEventListener("click", e => {
   if (t.id === "avdrop") { const f = $("#avfile"); f.value = ""; f.click(); return; }
   if (t.id === "avdone") { avEdit = null; crop = null; headerInit(); render(); return; }
   if (t.closest("#watog")) { waMin = !waMin; ls.set("waMin", waMin); renderWA(); tick(); return; }
-  if (t.id === "waopen") { waOff = 0; waSel = null; openSheet(true, "wa"); return; }
+  if (t.id === "waopen") { waScroll = null; waSel = null; openSheet(true, "wa"); return; }
   if (t.id === "ovclose" || t.id === "ov") { openSheet(false); return; }
   const vdb = t.closest("[data-vd]"); if (vdb) { const v = +vdb.dataset.vd; vMsg = ""; if (!vsel.a || vsel.b) vsel = { a: v, b: null }; else vsel.b = v; render(); return; }
   if (t.id === "vclr") { vsel = { a: null, b: null }; vMsg = ""; render(); return; }
@@ -805,8 +817,8 @@ document.addEventListener("click", e => {
   if (t.id === "cphoto") { const f = $("#cfile"); f.value = ""; f.click(); return; }
   if (t.id === "cnophoto") { draftImg = null; const tx = $("#ctext").value; renderDay(); $("#ctext").value = tx; return; }
   const cd = t.closest("[data-cdel]"); if (cd) { const id = cd.dataset.cdel; delete cmts[id]; ls.set("cmts", cmts); del("comments/" + id); renderDay(); render(); return; }
-  const wdb = t.closest("[data-wd]"); if (wdb) { waSel = +wdb.dataset.wd; renderSheet(); tick(); return; }
-  const wob = t.closest("[data-woff]"); if (wob) { waOff = wob.dataset.woff === "0" ? 0 : waOff + +wob.dataset.woff; waSel = null; renderSheet(); tick(); return; }
+  const wdb = t.closest("[data-wd]"); if (wdb) { waSel = +wdb.dataset.wd; renderSheet(); tick(); wsTo(waSel); return; }
+  const wob = t.closest("[data-woff]"); if (wob) { const v = +wob.dataset.woff; if (!v) { waSel = +new Date(new Date().setHours(0, 0, 0, 0)); renderSheet(); tick(); wsTo(waSel); } else $("#wstrip")?.scrollBy({ left: v * 7 * wsCellW(), behavior: "smooth" }); return; }
   const tb = t.closest("[data-tab]"); if (tb) { sheetTab = tb.dataset.tab; renderSheet(); tick(); return; }
   const b = t.closest("[data-day]"); if (b) { selDay = +b.dataset.day; renderSheet(); tick(); $(`[data-day="${selDay}"]`)?.focus({ preventScroll: true }); return; }
   const vd = t.closest("[data-vdel]"); if (vd) { const id = vd.dataset.vdel; delete vacs[id]; ls.set("vacs", vacs); del("vacations/" + id); render(); }
