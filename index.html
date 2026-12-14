@@ -601,25 +601,39 @@ setInterval(tick, 1000);
 let lastMin = new Date().getMinutes();
 setInterval(() => { const m = new Date().getMinutes(); if (m !== lastMin && !document.activeElement?.matches?.("select,input") && !avEdit) { lastMin = m; const y = scrollY, sc = $("#tmwrap")?.scrollLeft; render(); scrollTo(0, y); if (sc != null && $("#tmwrap")) $("#tmwrap").scrollLeft = sc; } }, 5000);
 
+/* ---------- база: на claude.ai своя, на GitHub — Firebase ---------- */
+const FIREBASE = null; // сюда вставляется firebaseConfig из консоли Firebase
+const loadJs = src => new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+async function fbInit() {
+  if (!FIREBASE) return null;
+  const v = "https://www.gstatic.com/firebasejs/10.12.2/";
+  await loadJs(v + "firebase-app-compat.js"); await loadJs(v + "firebase-auth-compat.js"); await loadJs(v + "firebase-firestore-compat.js");
+  firebase.initializeApp(FIREBASE); const cred = await firebase.auth().signInAnonymously(); const fs = firebase.firestore();
+  const wrap = sn => ({ docs: sn.docs.map(x => ({ id: x.id, data: () => x.data() })), metadata: { fromCache: sn.metadata.fromCache } });
+  return { uid: cred.user.uid, db: { doc: p => ({ set: v => fs.doc(p).set(v), delete: () => fs.doc(p).delete() }), collection: p => ({ onSnapshot: (cb, err) => fs.collection(p).onSnapshot(sn => cb(wrap(sn)), err) }) } };
+}
 (async () => {
   try {
-    if (!window.claude || !claude.use) return;
-    db = await claude.use("db"); if (!db) return;
+    let getUid = async () => null;
+    if (window.claude && claude.use) { db = await claude.use("db"); getUid = async () => { const u = await claude.use("user"); return u ? u.id() : null; }; }
+    else { const fb = await fbInit().catch(() => null); if (fb) { db = fb.db; getUid = async () => fb.uid; } }
+    if (!db) return;
     dbOk = true; render();
+    const first = !ls.get("synced:" + (window.claude ? "c" : "f"), false); setTimeout(() => ls.set("synced:" + (window.claude ? "c" : "f"), true), 15000);
     const busy = () => document.activeElement?.matches?.("input,select");
     const clean = v => v && typeof v.pid === "string" ? { pid: v.pid, c: /^#[0-9a-f]{6}$/i.test(v.c || "") ? v.c : "", l: typeof v.l === "string" ? v.l.slice(0, 2) : "", n: typeof v.n === "string" ? v.n.slice(0, 40) : "", img: okImg(v.img) ? v.img : "" } : null;
-    db.collection("avatars").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const no = {}; s.docs.forEach(x => { const v = clean(x.data()); if (v) no[v.pid] = v; }); own = no; ls.set("own", own); if (!busy()) { headerInit(); render(); } }, () => {});
-    try { const user = await claude.use("user"); uid = user ? await user.id() : null; } catch (e) { uid = null; }
+    db.collection("avatars").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const no = {}; s.docs.forEach(x => { const v = clean(x.data()); if (v) no[v.pid] = v; }); Object.values(own).forEach(v => { if (first && v && v.pid && !no[v.pid]) { put("avatars/" + v.pid, clean(v)); no[v.pid] = v; } }); own = no; ls.set("own", own); if (!busy()) { headerInit(); render(); } }, () => {});
+    try { uid = await getUid(); } catch (e) { uid = null; }
     if (uid) {
       db.collection("data/users/" + uid + "/lists/ov").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nv = {}; s.docs.forEach(x => { const v = clean(x.data()); if (v) nv[v.pid] = v; });
-        Object.values(ovr).forEach(v => { if (v && v.pid && !nv[v.pid]) { put(ovPath(v.pid), { pid: v.pid, c: v.c || "", l: v.l || "", n: v.n || "", img: okImg(v.img) ? v.img : "" }); nv[v.pid] = v; } });
+        Object.values(ovr).forEach(v => { if (first && v && v.pid && !nv[v.pid]) { put(ovPath(v.pid), { pid: v.pid, c: v.c || "", l: v.l || "", n: v.n || "", img: okImg(v.img) ? v.img : "" }); nv[v.pid] = v; } });
         ovr = nv; ls.set("ovr", ovr); if (!busy()) { headerInit(); render(); } }, () => {});
     }
     db.collection("handoffs").onSnapshot(s => { let ch = 0; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && !!done[v.id] !== !!v.done) { done[v.id] = !!v.done; ch = 1; } }); if (ch) { ls.set("done", done); if (!busy()) render(); } }, () => {});
     db.collection("comments").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nc = {}; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.day) && typeof v.pid === "string") nc[v.id] = { id: v.id, day: v.day, pid: v.pid, text: typeof v.text === "string" ? v.text : "", img: okImg(v.img) ? v.img : "", at: typeof v.at === "string" ? v.at : "" }; });
-      cmts = nc; try { localStorage.setItem("cmts", JSON.stringify(cmts)); } catch (e) {} if (!busy()) render(); }, () => {});
+      Object.values(cmts).forEach(c => { if (first && c && c.id && !nc[c.id]) { put("comments/" + c.id, c); nc[c.id] = c; } }); cmts = nc; try { localStorage.setItem("cmts", JSON.stringify(cmts)); } catch (e) {} if (!busy()) render(); }, () => {});
     db.collection("vacations").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nv = {}; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.from) && /^\d{4}-\d\d-\d\d$/.test(v.to) && typeof v.pid === "string") nv[v.id] = { id: v.id, pid: v.pid, from: v.from, to: v.to, type: v.type }; });
-      Object.values(vacs).forEach(v => { if (!nv[v.id]) put("vacations/" + v.id, v); nv[v.id] = nv[v.id] || v; }); vacs = nv; ls.set("vacs", vacs); if (!busy()) render(); }, () => {});
+      Object.values(vacs).forEach(v => { if (first && !nv[v.id]) { put("vacations/" + v.id, v); nv[v.id] = v; } }); vacs = nv; ls.set("vacs", vacs); if (!busy()) render(); }, () => {});
   } catch (e) {}
 })();
 }
