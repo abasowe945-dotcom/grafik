@@ -178,6 +178,21 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .tl i{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 5px;color:#fff;font-size:11px;font-style:normal;white-space:nowrap;overflow:hidden;border-right:1px solid var(--panel)}
 .tl i.gap{background:repeating-linear-gradient(45deg,var(--red) 0 6px,transparent 6px 12px)}
 .hours{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.wnav{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px}
+.wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd7{position:relative;border:0;border-radius:14px;background:var(--off);min-height:118px;padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;overflow:hidden}
+.wd7 .dn{font-weight:700;font-size:18px;line-height:1}.wd7 .wdn{font-size:11px;color:var(--mut)}.wd7.we .dn{color:var(--red)}
+.wd7.past{opacity:.55}.wd7.today{box-shadow:0 0 0 3px var(--blue)}.wd7[aria-pressed=true]{outline:2px solid var(--blued);outline-offset:2px}
+.wd7.warnd::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.wd7.mine{background:var(--t-home)}.wd7 .tin{color:var(--c-home);font-weight:700;font-size:14px;margin-top:auto}
+.wgo,.wout{display:flex;flex-wrap:wrap;gap:3px;border-radius:9px;padding:4px}.wgo{background:var(--t-home);margin-top:auto}.wout{background:var(--t-offd)}
+.wa-av{position:relative;width:22px;height:22px;border-radius:50%;color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center}.wa-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.wa-av.dim{opacity:.55}
+.wa-av .ar{position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;border-radius:50%;font-style:normal;font-size:9px;font-weight:800;line-height:12px;text-align:center;color:#fff;border:1.5px solid var(--panel)}.ar.up{background:#22a45d}.ar.dn{background:var(--red)}
+.mkt{display:grid;gap:6px}.mkh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}.mkh.in{color:var(--c-home)}.mkh.out{color:var(--c-offd)}
+.tr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px}.tr.in{background:var(--t-home)}.tr.out{background:var(--t-offd)}.tr.done{opacity:.5}
+.tr .arr{font-weight:800;font-size:20px;width:16px;text-align:center}.tr.in .arr{color:var(--c-home)}.tr.out .arr{color:var(--c-offd)}.trn{flex:1;min-width:0}
+.wme{background:var(--sky);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:6px}.wme .big{font-size:18px}.wme .ok{color:var(--c-home);font-weight:600}.wme .cd{font-weight:700;color:var(--blued)}
+@media(max-width:560px){.wstrip{gap:3px}.wd7{min-height:92px;padding:5px;border-radius:10px}.wd7 .dn{font-size:15px}.wa-av{width:17px;height:17px;font-size:8px}.wa-av .ar{width:11px;height:11px;font-size:8px;line-height:11px;right:-3px;bottom:-3px;border-width:1px}.wd7 .tin{font-size:11px}.wd7 .small{font-size:10px}}
 .ho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ho .t{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
 @media(max-width:560px){.ho{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.ho .t{grid-column:1/-1}}
@@ -390,7 +405,7 @@ let mk = D[curKey] ? curKey : keys[keys.length - 1];
 let me = ls.get("me", CONFIG.defaultMe);
 let own = ls.get("own", null), ovr = ls.get("ovr", null), done = ls.get("done", {}), vacs = ls.get("vacs", {}), vcfg = ls.get("vcfg", {}), uid = null;
 if (!own || !ovr) { const old = ls.get("av2", {}), m0 = ls.get("me", CONFIG.defaultMe); own = own || {}; ovr = ovr || {}; Object.entries(old).forEach(([k, v]) => { if (k === m0) own[k] = own[k] || v; else ovr[k] = ovr[k] || v; }); ls.set("own", own); ls.set("ovr", ovr); }
-let dbOk = false, db = null, selDay = null, waMin = ls.get("waMin", innerWidth < 700), sheetTab = "mine", sheetOpen = false, sheetMode = "wa", openDayN = 1, draftImg = null, avEdit = null;
+let dbOk = false, db = null, selDay = null, waMin = ls.get("waMin", innerWidth < 700), sheetTab = "mine", waOff = 0, waSel = null, sheetOpen = false, sheetMode = "wa", openDayN = 1, draftImg = null, avEdit = null;
 let cmts = ls.get("cmts", {}), notes = ls.get("notes", {});
 
 const P = () => D[mk];
@@ -691,7 +706,7 @@ function renderWA() {
   <div class="bd"><div class="muted small">Сейчас: ${esc(sl.map(devName).join(", "))}</div>
     ${nx ? `<div class="row"><span>Следующая: <b>${esc(dm(nx.at))}, ${wd(nx.at)}, ${hm(nx.at)}</b></span><span class="cd" data-cd="${nx.at}" data-s="1"></span></div>
     <div>${nx.out ? `<span class="out">−</span> ${esc(devName(nx.out))} ` : ""}<span class="in">+</span> ${esc(devName(nx.inn))}${(nx.alts || []).length ? " или " + esc(nx.alts.map(devName).join(" или ")) : ""}</div>` : `<div class="muted">Передач больше нет</div>`}
-    <button class="btn ghost" id="waopen">Все привязки</button></div>`;
+    <button class="btn ghost" id="waopen">Открыть эстафету</button></div>`;
 }
 function hoRow(h) {
   const isDone = !!done[h.id], early = h.sug < h.at;
@@ -701,35 +716,46 @@ function hoRow(h) {
     <label class="chk"><input type="checkbox" data-done="${esc(h.id)}"${isDone ? " checked" : ""}> Сделано</label></div>`;
 }
 function renderSheet() {
-  const d = P(), now = Date.now(), inMonth = now >= d.t0 && now < d.t1, sl = slotsAt(curD(), now);
-  if (selDay == null) selDay = inMonth ? new Date(now).getDate() : 1;
-  const probs = {}; d.segs.forEach(g => { if (g.lack > 0 || g.gap) { const k = new Date(g.a).getDate(); (probs[k] = probs[k] || []).push(g); } });
-  const mine = d.hand.filter(h => h.at > now - 2 * H && ((h.inn || "").startsWith(me + ":") || (h.alts || []).some(a => a.startsWith(me + ":")) || (h.out || "").startsWith(me + ":")));
-  const up = d.hand.filter(h => h.at > now - 2 * H);
-  let body = "";
-  if (sheetTab === "mine") body = mine.length ? mine.map(hoRow).join("") : `<p class="muted">С твоими устройствами передач в этом месяце больше нет.</p>`;
-  else if (sheetTab === "all") body = up.map(hoRow).join("") || `<p class="muted">Передач больше нет.</p>`;
-  else {
-    const btns = Array.from({ length: d.nd }, (_, i) => { const n = i + 1, t = new Date(d.y, d.m - 1, n), cnt = d.hand.filter(h => new Date(h.at).getDate() === n).length;
-      return `<button data-day="${n}" aria-pressed="${n === selDay}" class="${probs[n] ? "w" : ""}">${n}<small>${WD[t.getDay()]}${cnt ? " · " + cnt : ""}</small></button>`; }).join("");
-    const ds = +new Date(d.y, d.m - 1, selDay), de = ds + 24 * H, daySegs = d.segs.filter(g => g.b > ds && g.a < de);
-    const bar = fn => daySegs.map(g => { const a = Math.max(g.a, ds), b = Math.min(g.b, de), x = fn(g); if (!x) return ""; return `<i style="left:${(a - ds) / 24 / H * 100}%;width:${(b - a) / 24 / H * 100}%;${x.bg ? "background:" + x.bg : ""}" class="${x.cls || ""}" title="${esc(x.t)}">${esc(x.t)}</i>`; }).join("");
-    const slotBar = j => bar(g => g.slots[j] ? { bg: avOf(g.slots[j].split(":")[0]).c, t: devName(g.slots[j]) } : null);
-    const onBar = bar(g => g.on.length ? { bg: "#5f6b7a", t: g.on.map(v => nameOf(v.p)).join(", ") } : g.gap ? { cls: "gap", t: "никого" } : null);
-    const dh = d.hand.filter(h => new Date(h.at).getDate() === selDay);
-    body = `<div class="dpick" id="dpick">${btns}</div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-      <div class="small muted">Место 1</div><div class="tl">${slotBar(0)}</div><div class="small muted">Место 2</div><div class="tl">${slotBar(1)}</div><div class="small muted">На смене</div><div class="tl">${onBar}</div>
-      ${(probs[selDay] || []).map(g => `<div class="warn">${hm(g.a)}–${hm(g.b)}: ${g.gap ? "никого нет на смене" : `доступ только у ${g.acc.length} из ${g.on.length}`}</div>`).join("")}
-      ${dh.length ? dh.map(hoRow).join("") : `<p class="muted">В этот день передач нет.</p>`}`;
+  const now = Date.now(), sl = slotsAt(curD(), now), t0 = +new Date(new Date(now).setHours(0, 0, 0, 0)), boss = me === CONFIG.phoneOwner;
+  const AH = keys.flatMap(k => D[k].hand), AS = keys.flatMap(k => D[k].segs);
+  const dayOf = t => +new Date(new Date(t).setHours(0, 0, 0, 0)), shift = t => +new Date(new Date(t).setDate(new Date(t).getDate() + 0));
+  const addD = (t, n) => { const x = new Date(t); x.setDate(x.getDate() + n); return +x; };
+  const isMe = h => (h.inn || "").startsWith(me + ":") || (h.alts || []).some(a => a.startsWith(me + ":"));
+  const center = addD(t0, waOff * 7), days = Array.from({ length: 7 }, (_, i) => addD(center, i - 3));
+  if (waSel == null || waSel < days[0] || waSel > days[6]) waSel = waOff ? center : t0;
+  const hOn = t => AH.filter(h => dayOf(h.at) === t);
+  const probsOn = t => AS.filter(g => (g.lack > 0 || g.gap) && dayOf(g.a) === t);
+  const avA = (k, dir, dim) => { const p = k.split(":")[0], a = avOf(p); return `<span class="wa-av${dim ? " dim" : ""}" style="background:${esc(a.c)}" title="${esc(devName(k))}">${avIn(a)}<i class="ar ${dir}">${dir === "up" ? "↑" : "↓"}</i></span>`; };
+  const cell = t => { const hs = hOn(t), w = new Date(t), cls = ["wd7", isWe(t) ? "we" : "", t === t0 ? "today" : "", t < t0 ? "past" : "", probsOn(t).length ? "warnd" : ""];
+    let inner = "";
+    if (boss) { const ins = hs.flatMap(h => [avA(h.inn, "up"), ...(h.alts || []).map(a => avA(a, "up", 1))]), outs = hs.filter(h => h.out).map(h => avA(h.out, "dn"));
+      inner = `${ins.length ? `<span class="wgo">${ins.join("")}</span>` : ""}${outs.length ? `<span class="wout">${outs.join("")}</span>` : ""}`; }
+    else { const mh = hs.filter(isMe); if (mh.length) { cls.push("mine"); inner = `<span class="tin">↑ ${mh.map(h => hm(h.at)).join(", ")}</span>${mh.some(h => !h.inn.startsWith(me + ":")) ? `<span class="small">или ты, или ${esc(nameOf(mh[0].inn.split(":")[0]))}</span>` : ""}`; } }
+    return `<button class="${cls.filter(Boolean).join(" ")}" data-wd="${t}" aria-pressed="${t === waSel}"><span class="dn">${w.getDate()}</span><span class="wdn">${WD[w.getDay()]}${w.getDate() === 1 || t === days[0] ? " · " + MON[w.getMonth()] : ""}</span>${inner}</button>`; };
+  const strip = `<div class="wnav"><button class="xb" data-woff="-1" aria-label="Неделя назад">‹</button>${waOff ? `<button class="btn ghost sm" data-woff="0">Сегодня</button>` : `<span class="small muted">сегодня в центре</span>`}<button class="xb" data-woff="1" aria-label="Неделя вперёд">›</button></div><div class="wstrip">${days.map(cell).join("")}</div>`;
+  const when = h => h.sug < h.at ? `Бочонин на работе до ${dayOf(h.sug) !== dayOf(h.at) ? esc(dm(h.sug)) + ", " : ""}${hm(h.sug)}: можно заранее` : h.offB ? "Бочонин не на смене: договориться заранее" : "в момент пересменки";
+  let body;
+  if (boss) {
+    const hs = hOn(waSel), pr = probsOn(waSel), w = new Date(waSel);
+    const row = (h, k, dir, alts) => { const p = k.split(":")[0], a = avOf(p), dn = !!done[h.id];
+      return `<div class="tr ${dir}${dn ? " done" : ""}"><span class="arr">${dir === "in" ? "↑" : "↓"}</span><span class="av sm" style="background:${esc(a.c)}">${avIn(a)}</span>
+        <div class="trn"><b>${esc(devName(k))}</b>${alts && alts.length ? `<div class="small">или ${alts.map(x => esc(devName(x))).join(" или ")}</div>` : ""}<div class="small muted">${hm(h.at)} · ${when(h)}</div></div>
+        ${dir === "in" ? `<label class="chk"><input type="checkbox" data-done="${esc(h.id)}"${dn ? " checked" : ""}> Сделано</label>` : ""}</div>`; };
+    body = `<h3>${w.getDate()} ${MON[w.getMonth()]}, ${WD[w.getDay()]}</h3>
+      ${pr.map(g => `<div class="warn">${hm(g.a)}–${hm(g.b)}: ${g.gap ? "никого нет на смене" : `доступ только у ${g.acc.length} из ${g.on.length}`}</div>`).join("")}
+      ${hs.length ? `<div class="mkt"><div class="mkh in">Привязать</div>${hs.map(h => row(h, h.inn, "in", h.alts)).join("")}
+        ${hs.some(h => h.out) ? `<div class="mkh out">Отвязать</div>${hs.filter(h => h.out).map(h => row(h, h.out, "out")).join("")}` : ""}</div>` : `<p class="muted">В этот день ничего менять не нужно.</p>`}`;
+  } else {
+    const nx = AH.find(h => h.at > now - 2 * H && isMe(h)), has = sl.some(k => k && k.startsWith(me + ":"));
+    body = `<div class="wme">${has ? `<div class="ok">Сейчас WhatsApp у тебя подключён.</div>` : ""}
+      ${nx ? `<div class="big">Тебя привяжут <b>${esc(dm(nx.at))}, ${wd(nx.at)}, ${hm(nx.at)}</b></div><div class="small muted">${esc(devName(nx.inn.startsWith(me + ":") ? nx.inn : nx.alts.find(a => a.startsWith(me + ":"))))} · ${when(nx)}. Напиши Бочонину.</div>
+        ${(nx.alts || []).length ? `<div class="small">Подойдёт кто-то один: ${[nx.inn, ...nx.alts].map(k => esc(nameOf(k.split(":")[0]))).join(" или ")}. Договоритесь между собой.</div>` : ""}
+        <div class="small muted">Через <span class="cd" data-cd="${nx.at}" data-s="1"></span></div>` : `<div class="muted">В ближайшее время тебя привязывать не нужно.</div>`}</div>`;
   }
-  const nWarn = Object.values(probs).flat().length;
   $("#sheet").innerHTML = `<div class="shd"><h2>Эстафета WhatsApp</h2><button class="xb" id="ovclose" aria-label="Закрыть">×</button></div>
     <div class="slots">${sl.map((k, j) => `<div class="slot"><span class="small muted">Место ${j + 1}</span><br><b>${esc(devName(k))}</b></div>`).join("")}</div>
-    <div class="seg">${[["mine","Мои"],["day","По дням"],["all","Все"]].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${sheetTab === k}">${t}</button>`).join("")}</div>
-    ${body}
-    ${nWarn ? `<p class="small muted">Предупреждений в месяце: ${nWarn}, они отмечены красной рамкой во вкладке «По дням».</p>` : ""}
-    <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Место 1 закреплено за Семеновым М.Н. (Дом): он работает почти каждый будний вечер, его не отвязывают.</li><li>Рабочий телефон у Бочонина, поэтому когда он на смене, доступ у него уже есть и место 2 ему не нужно.</li><li>Место 2 по старшинству: Семенов И.Н., потом Парников, Авелов, Шадрин (Бочонин, только если телефон не при нём). Если на смене несколько человек одного уровня, показано «кто-то из них».</li><li>Пока место занято тем, кто ещё на смене и не ниже по старшинству, его не трогают.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li></ul></details>`;
-  const dp = $("#dpick"), sb = dp && dp.querySelector('[aria-pressed="true"]'); if (sb) dp.scrollLeft = sb.offsetLeft - dp.clientWidth / 2;
+    ${strip}${body}
+    <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Место 1 закреплено за Семеновым М.Н. (Дом): он работает почти каждый будний вечер, его не отвязывают.</li><li>Рабочий телефон у Бочонина, поэтому когда он на смене, доступ у него уже есть и место 2 ему не нужно.</li><li>Место 2 по старшинству: Семенов И.Н., потом Парников, Авелов, Шадрин. Если на смене несколько человек одного уровня, показано «кто-то из них».</li><li>Пока место занято тем, кто ещё на смене и не ниже по старшинству, его не трогают.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li><li>Страница Бочонина открывается, если в «Я» выбран он: там видно, кого привязать и кого отвязать.</li></ul></details>`;
 }
 function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; if (ccrop) { URL.revokeObjectURL(ccrop.url); ccrop = null; } } }
 
@@ -767,7 +793,7 @@ document.addEventListener("click", e => {
   if (t.id === "avdrop") { const f = $("#avfile"); f.value = ""; f.click(); return; }
   if (t.id === "avdone") { avEdit = null; crop = null; headerInit(); render(); return; }
   if (t.closest("#watog")) { waMin = !waMin; ls.set("waMin", waMin); renderWA(); tick(); return; }
-  if (t.id === "waopen") { openSheet(true, "wa"); return; }
+  if (t.id === "waopen") { waOff = 0; waSel = null; openSheet(true, "wa"); return; }
   if (t.id === "ovclose" || t.id === "ov") { openSheet(false); return; }
   const vdb = t.closest("[data-vd]"); if (vdb) { const v = +vdb.dataset.vd; vMsg = ""; if (!vsel.a || vsel.b) vsel = { a: v, b: null }; else vsel.b = v; render(); return; }
   if (t.id === "vclr") { vsel = { a: null, b: null }; vMsg = ""; render(); return; }
@@ -786,6 +812,8 @@ document.addEventListener("click", e => {
   if (t.id === "cphoto") { const f = $("#cfile"); f.value = ""; f.click(); return; }
   if (t.id === "cnophoto") { draftImg = null; const tx = $("#ctext").value; renderDay(); $("#ctext").value = tx; return; }
   const cd = t.closest("[data-cdel]"); if (cd) { const id = cd.dataset.cdel; delete cmts[id]; ls.set("cmts", cmts); del("comments/" + id); renderDay(); render(); return; }
+  const wdb = t.closest("[data-wd]"); if (wdb) { waSel = +wdb.dataset.wd; renderSheet(); tick(); return; }
+  const wob = t.closest("[data-woff]"); if (wob) { waOff = wob.dataset.woff === "0" ? 0 : waOff + +wob.dataset.woff; waSel = null; renderSheet(); tick(); return; }
   const tb = t.closest("[data-tab]"); if (tb) { sheetTab = tb.dataset.tab; renderSheet(); tick(); return; }
   const b = t.closest("[data-day]"); if (b) { selDay = +b.dataset.day; renderSheet(); tick(); $(`[data-day="${selDay}"]`)?.focus({ preventScroll: true }); return; }
   const vd = t.closest("[data-vdel]"); if (vd) { const id = vd.dataset.vdel; delete vacs[id]; ls.set("vacs", vacs); del("vacations/" + id); render(); }
