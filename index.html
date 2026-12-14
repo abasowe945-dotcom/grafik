@@ -211,6 +211,21 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .pick{display:grid;justify-items:center;gap:2px;min-width:96px;padding:10px 8px;border-radius:12px;background:color-mix(in srgb,var(--panel) 70%,transparent);text-align:center}.pick .av{width:60px;height:60px;font-size:22px}.pick b{font-size:15px}
 .pk{font-size:10px;font-weight:700;color:var(--c-home);text-transform:uppercase;letter-spacing:.04em}
 @media(max-width:560px){.reel .rc{flex-basis:62px}.rav{width:36px;height:36px;font-size:14px}.rc .rin,.rc .rout{height:52px}.pick{min-width:84px}.pick .av{width:50px;height:50px}}
+.reel .rc{flex-basis:112px}.rc .rin,.rc .rout{height:auto;min-height:44px;padding:6px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.rch{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;max-width:100%;overflow:hidden}.rch b{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.pl{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;flex:none;font-style:normal}.pl svg{width:12px;height:12px}.pl.work{background:var(--t-office);color:var(--c-office)}.pl.home{background:var(--t-home);color:var(--c-home)}.pl.night{background:var(--t-night);color:var(--c-night)}
+.rc .ralt{position:static;background:none;padding:0;font-size:11px;color:var(--c-home);line-height:1.2}
+.rc.sel .rin,.rc.sel .rout{box-shadow:inset 0 0 0 2px #f2b01e}.rc.sel .rch b{color:var(--ink)}
+.tl2{background:var(--sky);border-radius:14px;padding:10px 12px;display:grid;gap:4px}
+.tlh,.tlr{display:grid;grid-template-columns:96px 1fr;align-items:center}.tlh{padding-left:96px;display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.tlb{position:relative;display:grid;gap:5px}.tln{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.tlt{position:relative;height:26px;background:var(--off);border-radius:7px}.tlt i{position:absolute;top:0;bottom:0;border-radius:7px;display:flex;align-items:center;gap:4px;padding:0 6px;font-style:normal;font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap}.tlt i svg{width:12px;height:12px;flex:none}
+.tlt i.k-office{background:var(--t-office);color:var(--c-office)}.tlt i.k-home{background:var(--t-home);color:var(--c-home)}.tlt i.k-night{background:var(--t-night);color:var(--c-night)}
+.tlms{position:absolute;left:96px;right:0;top:0;bottom:0;pointer-events:none}.tlm{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:color-mix(in srgb,#f2b01e 50%,transparent)}.tlm.sel{background:#f2b01e;box-shadow:0 0 6px #f2b01e}
+.tlleg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.tlm.lg{position:static;display:inline-block;height:12px;margin:0 2px 0 6px}
+.picks2{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px}.picks2.in{background:var(--t-home)}.picks2.out{background:var(--t-offd)}
+.pick2{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--panel) 75%,transparent);min-width:200px;flex:1}.pick2 .pl{width:30px;height:30px;border-radius:8px}.pick2 .pl svg{width:18px;height:18px}.pick2 b{font-size:16px}.pick2 .pk{margin-left:auto}
+@media(max-width:560px){.reel .rc{flex-basis:88px}.rch{white-space:normal;font-size:12px;line-height:1.1}.rch b{text-overflow:clip}.tln{font-size:12px}.tlh,.tlr{grid-template-columns:72px 1fr}.tlh{padding-left:72px}.tlms{left:72px}.tlt i span{display:none}.pick2{min-width:0}}
 .ho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ho .t{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
 @media(max-width:560px){.ho{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.ho .t{grid-column:1/-1}}
@@ -359,7 +374,8 @@ const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.g
 const parseYmd = s => { const [y, m, d] = s.split("-").map(Number); return +new Date(y, m - 1, d); };
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 // тип смены: Я8 в будни = офис, ночь = луна, остальное = дом
-const kindOf = (c, t) => { const s = SH[c]; if (!s) return null; if (s.night) return "night"; const w = new Date(t).getDay(); return c === "Я8" && w >= 1 && w <= 5 ? "office" : "home"; };
+const isWd = t => { const w = new Date(t).getDay(); return w >= 1 && w <= 5; };
+const kindOf = (c, t) => { const s = SH[c]; if (!s) return null; if (s.night) return "night"; return (c === "Я8" || c === "Я11") && isWd(t) ? "office" : "home"; };
 
 function build(mk, init) {
   const M = MONTHS[mk], { y, m } = M, nd = new Date(y, m, 0).getDate();
@@ -369,6 +385,9 @@ function build(mk, init) {
     const a = (M.grid[p.id] || "").trim().split(/\s+/).map(norm);
     codes[p.id] = a;
     a.forEach((c, i) => { let s = SH[c]; if (!s) return; if (c === "РВ3" && !(SH[a[i + 1]] || {}).night) s = { ...s, s: 18, e: 21 }; const t = +new Date(y, m - 1, i + 1), k = kindOf(c, t);
+      if (c === "Я11" && isWd(t)) { const A = { ...s, e: 17, h: 8, lb: "Офис" }, Bh = { ...s, s: 18, e: 21, h: 3, lb: "Из дома", per: "eve" };
+        iv.push({ p: p.id, day: i + 1, c, sh: A, k: "office", s: +new Date(y, m - 1, i + 1, 9), e: +new Date(y, m - 1, i + 1, 17), dev: p.id + ":work" });
+        iv.push({ p: p.id, day: i + 1, c, sh: Bh, k: "home", p2: true, s: +new Date(y, m - 1, i + 1, 18), e: +new Date(y, m - 1, i + 1, 21), dev: p.id + ":home" }); return; }
       iv.push({ p: p.id, day: i + 1, c, sh: s, k, s: +new Date(y, m - 1, i + 1, s.s), e: +new Date(y, m - 1, i + 1, s.e), dev: p.id + ":" + (k === "office" ? "work" : "home") }); });
   });
   iv.sort((a, b) => a.s - b.s);
@@ -386,7 +405,7 @@ function build(mk, init) {
   if (pinDev) segs.forEach((g, i) => {
     const cand = g.need.filter(k => k !== pinDev && !(CONFIG.phoneAcc && k.startsWith(CONFIG.phoneOwner + ":"))).sort((x, z) => prio(x) - prio(z) || contEnd(z, i) - contEnd(x, i)), hold = slots[1];
     if (cand.length) { const top = cand.filter(k => prio(k) === prio(cand[0]));
-      if (!top.includes(hold)) { const lo = hold ? (last[hold] ?? t0) : t0; let sug = -1; B.forEach(v => { if (v.e >= lo && v.s <= g.a) sug = Math.max(sug, Math.min(v.e, g.a)); });
+      if (!top.includes(hold) && !(hold && !cand.includes(hold) && Math.min(nextStart(hold.split(":")[0] + ":work", i), nextStart(hold.split(":")[0] + ":home", i)) - g.a <= H)) { const lo = hold ? (last[hold] ?? t0) : t0; let sug = -1; B.forEach(v => { if (v.e >= lo && v.s <= g.a) sug = Math.max(sug, Math.min(v.e, g.a)); });
         hand.push({ id: mk + "_" + g.a + "_1", at: g.a, slot: 1, out: hold, inn: top[0], alts: top.slice(1), sug: sug < 0 ? g.a : sug, offB: sug < 0, first: i === 0 }); slots[1] = top[0]; } }
     g.slots = [...slots]; g.need.forEach(k => last[k] = g.b);
     g.acc = g.on.filter(v => slots.includes(v.dev) || (CONFIG.phoneAcc && v.p === CONFIG.phoneOwner)).map(v => v.p); g.lack = Math.min(2, g.on.length) - g.acc.length;
@@ -443,7 +462,7 @@ const ico = k => `<span class="ic k-${k}">${ICON[k]}</span>`;
 const hh = x => x % 24 === 0 ? "00" : pad(x);
 const tmS = (c, sh) => { sh = sh || SH[c]; return hh(sh.s) + "–" + hh(sh.e); };
 const lbl = c => SH[c] ? SH[c].lb : c;
-const tagK = v => `<span class="tag k-${v.k}">${ICON[v.k]}${esc(lbl(v.c))} ${esc(tmS(v.c, v.sh))}</span>`;
+const tagK = v => `<span class="tag k-${v.k}">${ICON[v.k]}${esc(v.sh.lb || lbl(v.c))} ${esc(tmS(v.c, v.sh))}</span>`;
 // отпуска: из таблицы (от, нот) и добавленные вручную
 function vacList() {
   const out = [];
@@ -499,7 +518,7 @@ function calCell(d, i, now) {
   const who = onDay(d, i).map(v => v.p).filter((p, j, a) => a.indexOf(p) === j);
   const nC = cmtsOn(ymd(t)).length, VL = vacList(), vs = VL.filter(v => v.from === t), ve = VL.filter(v => v.to + 864e5 === t);
   const vacM = vs.map(v => `<span class="vm" title="${esc(person(v.pid).name)}: уходит в отпуск">${ICON.vac}${esc(person(v.pid).short)} → отпуск</span>`).concat(ve.map(v => `<span class="vm back" title="${esc(person(v.pid).name)}: выходит из отпуска">${ICON.vac}${esc(person(v.pid).short)} ← из отпуска</span>`)).join("");
-  const lb = k ? `<span class="lb">${esc(s.lb)}</span><span class="tm">${esc(tmS(c, (d.iv.find(x => x.p === me && x.day === i) || {}).sh))}</span>` : vac ? `<span class="lb">Отпуск</span>` : c === "вых" ? `<span class="lb off"></span>` : `<span class="lb"></span>`;
+  const lb = k ? (c === "Я11" && isWd(t) ? `<span class="lb">Офис + дом</span><span class="tm">09–17 · 18–21</span>` : `<span class="lb">${esc(s.lb)}</span><span class="tm">${esc(tmS(c, (d.iv.find(x => x.p === me && x.day === i) || {}).sh))}</span>`) : vac ? `<span class="lb">Отпуск</span>` : c === "вых" ? `<span class="lb off"></span>` : `<span class="lb"></span>`;
   const pay = CONFIG.pay[i];
   return `<button class="cd-d${k ? " k-" + k : vac ? " k-vac" : c === "вых" ? " k-offd" : ""}${pay ? " pay" : ""}${isWe(t) ? " we" : ""}${past ? " past" : ""}${isToday ? " today" : ""}" data-open="${i}" aria-label="${i} ${MON[d.m - 1]}, кто на смене">
     <span class="dn"><span class="dd">${i}</span>${pay ? `<span class="paytag" title="${esc(pay)}">${CASH}<span>${esc(pay)}</span></span>` : ""}</span>${k ? `<span class="ci">${ICON[k]}</span>` : ""}${lb}${notes[ymd(t)] ? `<span class="ev" title="${esc(notes[ymd(t)].text)}">${esc(notes[ymd(t)].text)}</span>` : ""}
@@ -511,7 +530,7 @@ function vHome() {
   const cells = []; for (let i = 0; i < lead; i++) cells.push(`<div class="cd-d blank"></div>`);
   for (let i = 1; i <= d.nd; i++) cells.push(calCell(d, i, now));
   let total = 0, doneH = 0, left = 0;
-  d.iv.filter(v => v.p === me).forEach(v => { total += v.sh.h; if (v.e <= now) doneH += v.sh.h; else if (v.s < now) doneH += v.sh.h * (now - v.s) / (v.e - v.s); else left++; });
+  d.iv.filter(v => v.p === me).forEach(v => { total += v.sh.h; if (v.e <= now) doneH += v.sh.h; else if (v.s < now) doneH += v.sh.h * (now - v.s) / (v.e - v.s); else if (!v.p2) left++; });
   const guesses = Object.entries(SH).filter(([, s]) => s.guess).map(([c, s]) => `${c} ${tmS(c)}`).join(", ");
   return `<div class="wrap">${stripHtml(curD(), now)}
     <div class="calh"><button class="xb" data-mon="-1" aria-label="Предыдущий месяц"${keys.indexOf(mk) <= 0 ? " disabled" : ""}>‹</button><h2 style="margin-right:0">${esc(d.M.title)}</h2>${d.M.approved ? "" : `<span class="tag" style="background:var(--t-vac);color:var(--c-vac)">не утверждён</span>`}<button class="xb" data-mon="1" aria-label="Следующий месяц"${keys.indexOf(mk) >= keys.length - 1 ? " disabled" : ""}>›</button><span style="margin-right:auto"></span><span class="small muted"><b style="color:var(--ink)">${Math.floor(doneH)}</b> из ${total} ч · ${left} смен впереди</span></div>
@@ -523,14 +542,14 @@ function vHome() {
 function renderDay() {
   const d = P(), i = openDayN, t = dayStart(d, i), key = ymd(t);
   const all = onDay(d, i), groups = [["day", "День"], ["eve", "Вечер"], ["night", "Ночь"]];
-  const prow = v => `<div class="prow k-${v.k}">${avS(v.p)}<span class="nm">${esc(person(v.p).name)}</span><span>${esc(SH[v.c].lb)} ${esc(tmS(v.c, v.sh))}</span><span class="ci">${ICON[v.k]}</span></div>`;
+  const prow = v => `<div class="prow k-${v.k}">${avS(v.p)}<span class="nm">${esc(person(v.p).name)}</span><span>${esc(v.sh.lb || SH[v.c].lb)} ${esc(tmS(v.c, v.sh))}</span><span class="ci">${ICON[v.k]}</span></div>`;
   const rest = d.M.people.filter(p => !all.some(v => v.p === p.id) && (d.codes[p.id] || [])[i - 1] !== "-").map(p => { const c = d.codes[p.id][i - 1], vac = VAC[c] || onVac(p.id, t); return `<span class="tag" style="background:${vac ? "var(--t-vac)" : "var(--off)"};color:${vac ? "var(--c-vac)" : "var(--ink)"}">${esc(person(p.id).short)}${vac ? " · отпуск" : ""}</span>`; }).join(" ");
   const hs = d.hand.filter(h => new Date(h.at).getDate() === i);
   const posts = cmtsOn(key);
   $("#sheet").innerHTML = `<div class="shd"><button class="xb" data-step="-1" aria-label="Предыдущий день"${i <= 1 ? " disabled" : ""}>‹</button><h2${isWe(t) ? ' style="color:var(--red)"' : ""}>${i} ${MON[d.m - 1]}, ${WD[new Date(t).getDay()]}</h2><button class="xb" data-step="1" aria-label="Следующий день"${i >= d.nd ? " disabled" : ""}>›</button><button class="xb" id="ovclose" aria-label="Закрыть">×</button></div>
     <div class="evbox"><input type="text" id="evin" maxlength="40" placeholder="Событие дня, например: Корпоратив" aria-label="Событие дня, видно всем в календаре" value="${esc(notes[key]?.text || "")}"><button class="btn${notes[key] ? " ghost" : ""}" id="evsave">${notes[key] ? "Изменить" : "Добавить"}</button></div>
     ${notes[key] ? `<div class="evby">Видно всем в календаре · ${esc(person(notes[key].pid).short)}, ${esc(dm(Date.parse(notes[key].at)))} · <button class="linkb" id="evdel">убрать</button></div>` : `<div class="evby">Коротко, это увидят все прямо в клетке календаря.</div>`}
-    ${groups.map(([g, n]) => { const a = all.filter(v => SH[v.c].per === g); return a.length ? `<h3>${n}</h3><div class="per">${a.map(prow).join("")}</div>` : ""; }).join("") || `<p class="muted">В этот день смен нет.</p>`}
+    ${groups.map(([g, n]) => { const a = all.filter(v => (v.sh.per || SH[v.c].per) === g); return a.length ? `<h3>${n}</h3><div class="per">${a.map(prow).join("")}</div>` : ""; }).join("") || `<p class="muted">В этот день смен нет.</p>`}
     ${rest ? `<h3>Не работают</h3><div>${rest}</div>` : ""}
     ${(() => { const VL = vacList(), a = VL.filter(v => v.from === t).map(v => `<div class="small">${esc(person(v.pid).name)} уходит в отпуск до ${esc(dm(v.to))} включительно</div>`), b = VL.filter(v => v.to + 864e5 === t).map(v => `<div class="small">${esc(person(v.pid).name)} выходит из отпуска</div>`); return a.length || b.length ? `<h3>Отпуска</h3>${a.join("")}${b.join("")}` : ""; })()}
     ${hs.length ? `<h3>WhatsApp</h3>${hs.map(h => `<div class="small">${hm(h.at)}: ${h.out ? `<span class="out">−</span> ${esc(devName(h.out))}, ` : ""}<span class="in">+</span> ${esc(devName(h.inn))}${(h.alts || []).length ? " или " + esc(h.alts.map(devName).join(" или ")) : ""}</div>`).join("")}` : ""}
@@ -746,24 +765,32 @@ function renderSheet() {
   const stripDays = `<div class="wnav"><button class="xb" data-woff="-1" aria-label="Неделя назад">‹</button><span class="wmon" id="wmon"></span><button class="btn ghost sm" data-woff="0">Сегодня</button><button class="xb" data-woff="1" aria-label="Неделя вперёд">›</button></div><div class="wstrip" id="wstrip">${days.map(cell).join("")}</div>`;
   const HL = AH.filter(h => h.at >= addD(t0, -45) && h.at <= addD(t0, 60));
   if (boss && (!waSelH || !HL.find(h => h.id === waSelH))) waSelH = (HL.find(h => h.at > now - 2 * H) || HL[HL.length - 1] || {}).id;
+  const chip = k => { const [p, dv] = k.split(":"); return `<span class="rch"><i class="pl ${dv}">${dv === "work" ? ICON.office : ICON.home}</i><b>${esc(nameOf(p))}</b></span>`; };
   const bigAv = (k, cls) => { const a = avOf(k.split(":")[0]); return `<span class="rav ${cls || ""}" style="background:${esc(a.c)}" title="${esc(devName(k))}">${avIn(a)}</span>`; };
   const reel = `<div class="wnav"><button class="xb" data-woff="-1" aria-label="Назад">‹</button><span class="wmon" id="wmon"></span><button class="btn ghost sm" data-woff="0">Сегодня</button><button class="xb" data-woff="1" aria-label="Вперёд">›</button></div>
     <div class="reelw"><div class="wstrip reel" id="wstrip">${HL.map((h, n) => { const nd = n === 0 || dayOf(HL[n - 1].at) !== dayOf(h.at);
       return `<button class="rc${h.id === waSelH ? " sel" : ""}${h.at < now - 2 * H ? " past" : ""}${nd ? " nd" : ""}" data-hid="${esc(h.id)}" data-wd="${dayOf(h.at)}" data-t="${dayOf(h.at)}">
         <span class="rd">${nd ? `${new Date(h.at).getDate()} ${MON[new Date(h.at).getMonth()]}, ${WD[new Date(h.at).getDay()]}` : "&nbsp;"}</span><span class="rt">${hm(h.at)}</span>
-        <span class="rin">${bigAv(h.inn)}${(h.alts || []).length ? `<span class="ralt">+${h.alts.length}</span>` : ""}</span><span class="rout">${h.out ? bigAv(h.out) : ""}</span></button>`; }).join("")}</div></div>`;
+        <span class="rin">${chip(h.inn)}${(h.alts || []).length ? `<span class="ralt">или ещё ${h.alts.length}</span>` : ""}</span><span class="rout">${h.out ? chip(h.out) : ""}</span></button>`; }).join("")}</div></div>`;
   const strip = boss ? reel : stripDays;
   const when = h => h.sug < h.at ? `Бочонин на работе до ${dayOf(h.sug) !== dayOf(h.at) ? esc(dm(h.sug)) + ", " : ""}${hm(h.sug)}: можно заранее` : h.offB ? "Бочонин не на смене: договориться заранее" : "в момент пересменки";
   let body;
   if (boss) {
     const h = HL.find(x => x.id === waSelH);
     if (!h) body = `<p class="muted">Привязок в эти дни нет.</p>`;
-    else { const pr = probsOn(dayOf(h.at)), cands = [h.inn, ...(h.alts || [])];
-      const card = (k, i) => { const p = k.split(":")[0], a = avOf(p); return `<div class="pick"><span class="av" style="background:${esc(a.c)}">${avIn(a)}</span><b>${esc(person(p).short)}</b><span class="small muted">${esc(DEV[k.split(":")[1]])}</span>${cands.length > 1 && i === 0 ? `<span class="pk">по старшинству</span>` : ""}</div>`; };
-      body = `<div class="mkhd"><b>${esc(dm(h.at))}, ${wd(h.at)}, ${hm(h.at)}</b><span class="small muted">${when(h)}</span></div>
+    else { const ds = dayOf(h.at), de = addD(ds, 1), pr = probsOn(ds), cands = [h.inn, ...(h.alts || [])], dh = AH.filter(x => x.at >= ds && x.at < de);
+      const ivs = keys.flatMap(k => D[k].iv).filter(v => v.e > ds && v.s < de), ppl = allPeople().map(p => p.id).filter(id => ivs.some(v => v.p === id));
+      const X = t => ((Math.max(ds, Math.min(de, t)) - ds) / 864e5 * 100).toFixed(2) + "%";
+      const rows = ppl.map(id => `<div class="tlr"><span class="tln">${esc(nameOf(id))}</span><div class="tlt">${ivs.filter(v => v.p === id).map(v => `<i class="k-${v.k}" style="left:${X(v.s)};width:calc(${X(Math.min(v.e, de))} - ${X(v.s)})" title="${esc((v.k === "office" ? "офис" : v.k === "night" ? "ночь, дом" : "дом") + " " + hm(v.s) + "–" + hm(v.e))}">${v.k === "office" ? ICON.office : v.k === "night" ? ICON.night : ICON.home}<span>${hh(new Date(Math.max(v.s, ds)).getHours())}–${Math.min(v.e, de) === de ? "24" : hh(new Date(Math.min(v.e, de)).getHours())}</span></i>`).join("")}</div></div>`).join("");
+      const marks = dh.map(x => `<span class="tlm${x.id === h.id ? " sel" : ""}" style="left:${X(x.at)}"></span>`).join("");
+      const ch = (k, top) => { const [p, dv] = k.split(":"); return `<div class="pick2"><i class="pl ${dv}">${dv === "work" ? ICON.office : ICON.home}</i><div><b>${esc(person(p).short)}</b><div class="small muted">${dv === "work" ? "из офиса, рабочий ноутбук" : "из дома, ПК"}</div></div>${top ? `<span class="pk">по старшинству</span>` : ""}</div>`; };
+      body = `<div class="mkhd"><b>${esc(dm(h.at))}, ${wd(h.at)}</b><span class="small muted">кто и откуда работает</span></div>
+        <div class="tl2"><div class="tlh"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="tlb">${rows}<div class="tlms">${marks}</div></div>
+        <div class="small muted tlleg"><i class="pl work">${ICON.office}</i> офис <i class="pl home">${ICON.home}</i> дом <i class="pl night">${ICON.night}</i> ночь <span class="tlm sel lg"></span> передача</div></div>
         ${pr.map(g => `<div class="warn">${hm(g.a)}–${hm(g.b)}: ${g.gap ? "никого нет на смене" : `доступ только у ${g.acc.length} из ${g.on.length}`}</div>`).join("")}
-        <div class="mkt"><div class="mkh in">↑ Привязать${cands.length > 1 ? " одного из них" : ""}</div><div class="picks in">${cands.map(card).join("")}</div>
-        ${h.out ? `<div class="mkh out">↓ Отвязать</div><div class="picks out">${card(h.out, 9)}</div>` : ""}</div>`; }
+        <div class="mkhd"><b>${hm(h.at)}</b><span class="small muted">${when(h)}</span></div>
+        <div class="mkt"><div class="mkh in">↑ Привязать${cands.length > 1 ? " одного из них" : ""}</div><div class="picks2 in">${cands.map((k, i) => ch(k, cands.length > 1 && i === 0)).join("")}</div>
+        ${h.out ? `<div class="mkh out">↓ Отвязать</div><div class="picks2 out">${ch(h.out)}</div>` : ""}</div>`; }
   } else {
     const nx = AH.find(h => h.at > now - 2 * H && isMe(h)), has = sl.some(k => k && k.startsWith(me + ":"));
     body = `<div class="wme">${has ? `<div class="ok">Сейчас WhatsApp у тебя подключён.</div>` : ""}
