@@ -515,7 +515,7 @@ function renderDay() {
     ${groups.map(([g, n]) => { const a = all.filter(v => SH[v.c].per === g); return a.length ? `<h3>${n}</h3><div class="per">${a.map(prow).join("")}</div>` : ""; }).join("") || `<p class="muted">В этот день смен нет.</p>`}
     ${rest ? `<h3>Не работают</h3><div>${rest}</div>` : ""}
     ${(() => { const VL = vacList(), a = VL.filter(v => v.from === t).map(v => `<div class="small">${esc(person(v.pid).name)} уходит в отпуск до ${esc(dm(v.to))} включительно</div>`), b = VL.filter(v => v.to + 864e5 === t).map(v => `<div class="small">${esc(person(v.pid).name)} выходит из отпуска</div>`); return a.length || b.length ? `<h3>Отпуска</h3>${a.join("")}${b.join("")}` : ""; })()}
-    ${hs.length ? `<h3>WhatsApp</h3>${hs.map(h => `<div class="small">${hm(h.at)}: ${h.out ? `<span class="out">−</span> ${esc(devName(h.out))}, ` : ""}<span class="in">+</span> ${esc(devName(h.inn))}${(h.alts || []).length ? " или " + esc(h.alts.map(devName).join(" или ")) : ""}${done[h.id] ? " · сделано" : ""}</div>`).join("")}` : ""}
+    ${hs.length ? `<h3>WhatsApp</h3>${hs.map(h => `<div class="small">${hm(h.at)}: ${h.out ? `<span class="out">−</span> ${esc(devName(h.out))}, ` : ""}<span class="in">+</span> ${esc(devName(h.inn))}${(h.alts || []).length ? " или " + esc(h.alts.map(devName).join(" или ")) : ""}</div>`).join("")}` : ""}
     <h3>Комментарии</h3>
     ${posts.map(c => `<div class="post">${avS(c.pid)}<div><div class="meta"><b style="color:var(--ink)">${esc(person(c.pid).name)}</b><span>${esc(dm(Date.parse(c.at)))}, ${hm(Date.parse(c.at))}</span>${c.pid === me ? `<button data-cdel="${esc(c.id)}">удалить</button>` : ""}</div>${c.text ? `<div class="tx">${esc(c.text)}</div>` : ""}${okImg(c.img) ? `<img alt="Фото" src="${esc(c.img)}">` : ""}</div></div>`).join("") || `<p class="muted small">Пока пусто.</p>`}
     <form class="wall" id="cform"><textarea id="ctext" placeholder="Комментарий к дню: замена, заявка, заметка…" aria-label="Комментарий"></textarea>
@@ -700,20 +700,13 @@ function vHover(t) { const rp = $("#rp"); if (!rp || !vsel.a || vsel.b) return; 
 /* ---------- WhatsApp: мини-окно и панель ---------- */
 function slotsAt(d, t) { const g = d.segs.find(g => g.a <= t && t < g.b); return g ? g.slots : (t < d.t0 ? [null, null] : d.segs[d.segs.length - 1].slots); }
 function renderWA() {
-  const d = curD(), now = Date.now(), sl = slotsAt(d, now), nx = keys.filter(k => k >= d.mk).flatMap(k => D[k].hand).find(h => !done[h.id] && h.at > now - 2 * H);
+  const d = curD(), now = Date.now(), sl = slotsAt(d, now), nx = keys.filter(k => k >= d.mk).flatMap(k => D[k].hand).find(h => h.at > now - 2 * H);
   const w = $("#wa"); w.className = waMin ? "min" : "";
   w.innerHTML = `<button class="hd" id="watog" aria-expanded="${!waMin}"><span class="dot"></span><b>WhatsApp</b>${waMin && nx ? `<span class="small">${esc(dm(nx.at))}, ${hm(nx.at)}</span>` : ""}<span aria-hidden="true">${waMin ? "▴" : "▾"}</span></button>
   <div class="bd"><div class="muted small">Сейчас: ${esc(sl.map(devName).join(", "))}</div>
     ${nx ? `<div class="row"><span>Следующая: <b>${esc(dm(nx.at))}, ${wd(nx.at)}, ${hm(nx.at)}</b></span><span class="cd" data-cd="${nx.at}" data-s="1"></span></div>
     <div>${nx.out ? `<span class="out">−</span> ${esc(devName(nx.out))} ` : ""}<span class="in">+</span> ${esc(devName(nx.inn))}${(nx.alts || []).length ? " или " + esc(nx.alts.map(devName).join(" или ")) : ""}</div>` : `<div class="muted">Передач больше нет</div>`}
     <button class="btn ghost" id="waopen">Открыть эстафету</button></div>`;
-}
-function hoRow(h) {
-  const isDone = !!done[h.id], early = h.sug < h.at;
-  return `<div class="ho${isDone ? " done" : ""}"><div class="t">${esc(dm(h.at))}, ${wd(h.at)}<br>${hm(h.at)}</div>
-    <div>${h.out ? `<div><span class="out">Отвязать:</span> ${esc(devName(h.out))}</div>` : ""}<div><span class="in">Привязать:</span> ${esc(devName(h.inn))}${(h.alts || []).length ? " или " + esc(h.alts.map(devName).join(" или ")) : ""}</div>
-    <div class="small muted">${early ? `Бочонин на работе до ${new Date(h.sug).getDate() !== new Date(h.at).getDate() ? esc(dm(h.sug)) + ", " : ""}${hm(h.sug)}: можно заранее` : h.offB ? "Бочонин не на смене: договориться заранее" : "в момент пересменки"}</div></div>
-    <label class="chk"><input type="checkbox" data-done="${esc(h.id)}"${isDone ? " checked" : ""}> Сделано</label></div>`;
 }
 function renderSheet() {
   const now = Date.now(), sl = slotsAt(curD(), now), t0 = +new Date(new Date(now).setHours(0, 0, 0, 0)), boss = me === CONFIG.phoneOwner;
@@ -738,9 +731,9 @@ function renderSheet() {
   if (boss) {
     const hs = hOn(waSel), pr = probsOn(waSel), w = new Date(waSel);
     const row = (h, k, dir, alts) => { const p = k.split(":")[0], a = avOf(p), dn = !!done[h.id];
-      return `<div class="tr ${dir}${dn ? " done" : ""}"><span class="arr">${dir === "in" ? "↑" : "↓"}</span><span class="av sm" style="background:${esc(a.c)}">${avIn(a)}</span>
+      return `<div class="tr ${dir}"><span class="arr">${dir === "in" ? "↑" : "↓"}</span><span class="av sm" style="background:${esc(a.c)}">${avIn(a)}</span>
         <div class="trn"><b>${esc(devName(k))}</b>${alts && alts.length ? `<div class="small">или ${alts.map(x => esc(devName(x))).join(" или ")}</div>` : ""}<div class="small muted">${hm(h.at)} · ${when(h)}</div></div>
-        ${dir === "in" ? `<label class="chk"><input type="checkbox" data-done="${esc(h.id)}"${dn ? " checked" : ""}> Сделано</label>` : ""}</div>`; };
+</div>`; };
     body = `<h3>${w.getDate()} ${MON[w.getMonth()]}, ${WD[w.getDay()]}</h3>
       ${pr.map(g => `<div class="warn">${hm(g.a)}–${hm(g.b)}: ${g.gap ? "никого нет на смене" : `доступ только у ${g.acc.length} из ${g.on.length}`}</div>`).join("")}
       ${hs.length ? `<div class="mkt"><div class="mkh in">Привязать</div>${hs.map(h => row(h, h.inn, "in", h.alts)).join("")}
