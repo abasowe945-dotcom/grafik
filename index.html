@@ -22,7 +22,7 @@ h2{font-size:22px;margin:24px 0 12px}
 h3{font-size:16px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 select,button,input,textarea{font:inherit;font-size:16px;color:inherit}
-select,input[type=date],input[type=text],textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+select,input[type=date],input[type=text],input[type=number],textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
 button{cursor:pointer}
 .btn{border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;padding:10px 16px;min-height:44px}
 .btn.ghost{background:var(--sky);color:var(--blued)}
@@ -39,7 +39,7 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;align-items:baseline;padding:14px 0 8px;font-size:15px}
 .strip b{font-weight:600}
 .strip .cd{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blued)}
-.strip .rt{color:var(--mut)}
+.strip .rt{color:var(--mut);text-align:right;display:grid;gap:2px}@media(max-width:640px){.strip .rt{text-align:left}}
 .thin{height:3px;background:var(--off);border-radius:9px;overflow:hidden}
 .thin i{display:block;height:100%;background:var(--blue)}
 .calh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 10px}
@@ -105,9 +105,47 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .tn{display:flex;align-items:center;gap:7px}
 .st{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:middle;margin:0 4px 0 8px}.tn .st{margin:0}
 .st-on{background:#22a45d;box-shadow:0 0 0 3px #22a45d33}.st-off{background:var(--red)}.st-later{background:#f2b01e}
-.vrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;background:var(--sky);padding:14px;border-radius:16px}
-.vform label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.yr{display:flex;align-items:center;gap:8px;font-size:18px}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}@media(max-width:860px){.vgrid{grid-template-columns:1fr}.vgrid>.vcard{order:-1}}
+.vcard{background:var(--sky);border-radius:18px;padding:16px}.vcard h3{margin:0 0 10px}
+.vph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.vph h3{margin:0}
+.rnav{display:flex;justify-content:space-between;margin:10px 0 -38px;position:relative;z-index:1;pointer-events:none}.rnav .xb{pointer-events:auto}
+.rp{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:640px){.rp{grid-template-columns:1fr}.rpm.r2{display:none}}
+.mh{font-weight:600;text-align:center;height:40px;line-height:40px}
+.rg,.vcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.rg{row-gap:4px}
+.wd{font-size:11px;color:var(--mut);text-align:center;padding:4px 0}.wd.we{color:var(--red)}
+.rg button{border:0;background:none;height:40px;font:inherit;font-size:15px;color:var(--ink);position:relative;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.rg button:hover:not(:disabled){background:var(--line);border-radius:10px}
+.rg button.we{color:var(--red)}
+.rg button.td{font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.rg button.dis{color:var(--mut);opacity:.55;cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 7px)}
+.rg button.in,.rg button.in:hover{background:color-mix(in srgb,var(--blue) 20%,transparent);border-radius:0}
+.rg button.s,.rg button.e,.rg button.s:hover,.rg button.e:hover{background:var(--blue);color:#fff;font-weight:700}
+:root[data-t=dark] .rg button.s,:root[data-t=dark] .rg button.e{color:#0f1620}
+.rg button.s{border-radius:10px 0 0 10px}.rg button.e{border-radius:0 10px 10px 0}.rg button.s.e{border-radius:10px}
+.rg button.own::after{content:"";position:absolute;left:28%;right:28%;bottom:4px;height:3px;border-radius:2px;background:var(--pc)}
+.rg em{position:absolute;top:4px;right:4px;display:flex;gap:1px}.rg em i{width:5px;height:5px;border-radius:50%}
+.vfoot{margin-top:12px;display:grid;gap:8px;font-size:15px}.vact{display:flex;gap:8px;flex-wrap:wrap}
+.vwarn{color:var(--c-offd);background:var(--t-offd);border-radius:10px;padding:6px 10px;font-size:14px}.vwarn.sm{font-size:13px;padding:3px 8px;margin-top:4px;display:inline-block}
+.vok{margin-top:8px;color:var(--c-home);font-weight:600;font-size:14px}.bad{color:var(--red)}
+.vbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.vbar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.vnums{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin:6px 0 4px}.vnums b{color:var(--ink)}
+.vpl{display:grid;gap:8px}.vp{background:var(--sky);border-radius:14px;overflow:hidden}
+.vph2{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:14px 16px;font:inherit;color:var(--ink);text-align:left;min-height:52px;cursor:pointer}
+.vph2 b{font-size:16px}.vph2 .muted{margin-left:auto}.chev{transition:transform .2s;color:var(--mut)}.vp.open .chev{transform:rotate(180deg)}
+.pdot{width:12px;height:12px;border-radius:50%;flex:none}
+.vpb{padding:0 16px 14px;animation:vdrop .22s ease-out}@keyframes vdrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.vli>div{min-width:0}.vli .btn{flex:none}.btn:disabled{opacity:.45;cursor:not-allowed}
+.vli{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.vli.past{opacity:.6}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.vset{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding-top:10px;border-top:1px solid var(--line)}.vset label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.vcal{gap:6px}.vcd{position:relative;min-height:84px;border-radius:12px;background:var(--off);padding:8px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.vcd .dn{font-weight:700;font-size:15px}.vcd.we .dn{color:var(--red)}.vcd.td{box-shadow:0 0 0 3px var(--blue)}
+.vcd .who{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto}.vcd .who span{width:20px;height:20px;border-radius:50%;color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;overflow:hidden}.vcd .who img{width:100%;height:100%;object-fit:cover}
+.vcd .nm{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcd.cross{box-shadow:inset 0 0 0 2px var(--red)}.vcd.cross.td{box-shadow:inset 0 0 0 2px var(--red),0 0 0 3px var(--blue)}
+.xbadge{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:1px 6px}
+@media(max-width:640px){.vcal{gap:3px}.vcd{min-height:58px;padding:5px;border-radius:9px}.vcd .nm{display:none}.vcd .who span{width:16px;height:16px;font-size:9px}}
 #wa{position:fixed;right:16px;bottom:16px;z-index:20;width:min(320px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px var(--shadow);font-size:14px}
 #wa .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border:0;background:none;width:100%;text-align:left;min-height:44px}
 #wa .hd b{margin-right:auto}
@@ -330,7 +368,7 @@ const D = {}; let prevSl = null; keys.forEach(k => { D[k] = build(k, prevSl); co
 const now0 = new Date(), curKey = now0.getFullYear() + "-" + pad(now0.getMonth() + 1);
 let mk = D[curKey] ? curKey : keys[keys.length - 1];
 let me = ls.get("me", CONFIG.defaultMe);
-let own = ls.get("own", null), ovr = ls.get("ovr", null), done = ls.get("done", {}), vacs = ls.get("vacs", {}), uid = null;
+let own = ls.get("own", null), ovr = ls.get("ovr", null), done = ls.get("done", {}), vacs = ls.get("vacs", {}), vcfg = ls.get("vcfg", {}), uid = null;
 if (!own || !ovr) { const old = ls.get("av2", {}), m0 = ls.get("me", CONFIG.defaultMe); own = own || {}; ovr = ovr || {}; Object.entries(old).forEach(([k, v]) => { if (k === m0) own[k] = own[k] || v; else ovr[k] = ovr[k] || v; }); ls.set("own", own); ls.set("ovr", ovr); }
 let dbOk = false, db = null, selDay = null, waMin = ls.get("waMin", innerWidth < 700), sheetTab = "mine", sheetOpen = false, sheetMode = "wa", openDayN = 1, draftImg = null, avEdit = null;
 let cmts = ls.get("cmts", {});
@@ -394,7 +432,8 @@ function stripHtml(d, now) {
     if (freeAt <= now && ds <= now) right = "сегодня выходной";
     else if (freeAt <= now) right = `выходной ${D0} ${MON[d.m - 1]}`;
     else right = `до выходного <span class="cd" data-cd="${freeAt}" data-s="1"></span>`; }
-  return `<div class="strip"><div>${left}</div><div class="rt">${right}</div></div>${cur ? `<div class="thin"><i data-pg="${cur.s},${cur.e}"></i></div>` : ""}`;
+  const nv = nextVac(me), vline = nv.cur ? `в отпуске до ${dm(nv.cur.to)}` : nv.next ? (nv.next.from - now > 2 * DAY ? `до отпуска <span class="cd">${Math.ceil((nv.next.from - now) / DAY)} дн.</span>` : `до отпуска <span class="cd" data-cd="${nv.next.from}" data-s="1"></span>`) : "";
+  return `<div class="strip"><div>${left}</div><div class="rt"><div>${right}</div>${vline ? `<div>${vline}</div>` : ""}</div></div>${cur ? `<div class="thin"><i data-pg="${cur.s},${cur.e}"></i></div>` : ""}`;
 }
 const dayStart = (d, i) => +new Date(d.y, d.m - 1, i);
 const isWe = t => { const w = new Date(t).getDay(); return w === 0 || w === 6; };
@@ -474,21 +513,98 @@ function avEditor() {
 }
 
 /* ---------- Отпуска ---------- */
-function vVac() {
-  const list = vacList(), now = Date.now(), today = +new Date(new Date(now).setHours(0, 0, 0, 0));
-  const row = v => { const days = Math.round((v.to - v.from) / 864e5) + 1, cur = today >= v.from && today <= v.to;
-    return `<div class="vrow">${avatar(v.pid, "sm")}<div><b>${esc(person(v.pid).name)}</b> · ${esc(dm(v.from))} – ${esc(dm(v.to))} (${days} дн.)<br><span class="small muted">${esc(VAC[v.type])}${cur ? " · сейчас" : ""} · ${esc(v.src)}</span></div>${v.src === "вручную" ? `<button class="btn ghost" data-vdel="${esc(v.id)}">Удалить</button>` : "<span></span>"}</div>`; };
-  const fut = list.filter(v => v.to >= today), past = list.filter(v => v.to < today);
-  return `<div class="wrap"><h2>Отпуска</h2>
-    <form class="vform" id="vform">
-      <label>Сотрудник<select id="vp">${allPeople().map(p => `<option value="${esc(p.id)}"${p.id === me ? " selected" : ""}>${esc(person(p.id).name)}</option>`).join("")}</select></label>
-      <label>С<input type="date" id="vf" required></label><label>По<input type="date" id="vt" required></label>
-      <label>Тип<select id="vty"><option value="от">оплачиваемый</option><option value="нот">неоплачиваемый</option></select></label>
-      <button class="btn" type="submit">Добавить</button>
-    </form>
-    <h3>Текущие и будущие</h3>${fut.length ? fut.map(row).join("") : `<p class="muted">Отпусков пока нет. Те, что стоят в графике (от, нот), появятся здесь сами.</p>`}
-    ${past.length ? `<h3>Прошедшие</h3>${past.map(row).join("")}` : ""}</div>`;
+/* ---------- Отпуска ---------- */
+const MONF = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const DAY = 864e5, surname = pid => { const f = person(pid).name.split(" ")[0]; return allPeople().some(p => p.id !== pid && person(p.id).name.split(" ")[0] === f) ? person(pid).short : f; };
+const vNow = new Date(), vToday = () => +new Date(new Date().setHours(0, 0, 0, 0));
+let vY = vNow.getMonth() >= 10 ? vNow.getFullYear() + 1 : vNow.getFullYear();
+let vsel = { a: null, b: null }, vpid = null, vpm = null, vtm = null, vOpen = {}, vMsg = "";
+const vDefDays = 52;
+const cfgOf = pid => ({ days: vDefDays, allow: "", ...(vcfg[pid] || {}) });
+const nDays = (a, b) => Math.round((b - a) / DAY) + 1;
+const inYear = (v, y) => { const a = Math.max(v.from, +new Date(y, 0, 1)), b = Math.min(v.to, +new Date(y, 11, 31)); return b >= a ? nDays(a, b) : 0; };
+const takenIn = (pid, y) => vacList().filter(v => v.pid === pid).reduce((s, v) => s + inYear(v, y), 0);
+const allowT = pid => { const s = cfgOf(pid).allow; return /^\d{4}-\d\d-\d\d$/.test(s) ? parseYmd(s) : 0; };
+const vRange = (a, b) => `${dm(a)}${a !== b ? " – " + dm(b) : ""}${new Date(b).getFullYear() !== vNow.getFullYear() ? " " + new Date(b).getFullYear() : ""}`;
+const overlaps = (pid, a, b) => vacList().filter(v => v.pid !== pid && v.from <= b && v.to >= a);
+const vBar = (pid, y) => { const c = cfgOf(pid), t = takenIn(pid, y), col = avOf(pid).c, over = t > c.days;
+  return `<div class="vbar"><i style="width:${Math.min(100, t / Math.max(1, c.days) * 100)}%;background:${over ? "var(--red)" : esc(col)}"></i></div>
+  <div class="vnums"><span>взято <b>${t}</b></span><span>${over ? `<b class="bad">сверх лимита на ${t - c.days}</b>` : `осталось <b>${c.days - t}</b>`} из ${c.days} дн.</span></div>`; };
+
+function nextVac(pid) { const t = vToday(); const L = vacList().filter(v => v.pid === pid); return { cur: L.find(v => v.from <= t && v.to >= t), next: L.find(v => v.from > t) }; }
+
+function monthGrid(y, m, cell) {
+  const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate(), out = [];
+  for (let i = 0; i < lead; i++) out.push(`<span></span>`);
+  for (let i = 1; i <= nd; i++) out.push(cell(+new Date(y, m, i), i));
+  return out.join("");
 }
+const WDH = ["пн","вт","ср","чт","пт","сб","вс"].map((w, i) => `<span class="wd${i > 4 ? " we" : ""}">${w}</span>`).join("");
+
+function pickerHtml() {
+  const pid = vpid, allow = allowT(pid), own = vacList().filter(v => v.pid === pid), others = vacList().filter(v => v.pid !== pid), td = vToday();
+  const { a, b } = vsel, lo = a && b ? Math.min(a, b) : a, hi = a && b ? Math.max(a, b) : a;
+  const cell = (t, i) => { const dis = allow && t < allow, ow = own.find(v => t >= v.from && t <= v.to), ot = others.filter(v => t >= v.from && t <= v.to);
+    const cls = [isWe(t) ? "we" : "", dis ? "dis" : "", lo && t >= lo && t <= hi ? "in" : "", t === lo ? "s" : "", t === hi ? "e" : "", ow ? "own" : "", t === td ? "td" : ""].filter(Boolean).join(" ");
+    return `<button type="button" class="${cls}" data-vd="${t}"${dis ? ` disabled title="Отпуск можно брать с ${esc(dm(allow))}"` : ""}${ow ? ` style="--pc:${esc(avOf(pid).c)}"` : ""}>${i}${ot.length ? `<em>${ot.slice(0, 3).map(v => `<i style="background:${esc(avOf(v.pid).c)}"></i>`).join("")}</em>` : ""}</button>`; };
+  const ms = [0, 1].map(k => { const d = new Date(vpm.y, vpm.m + k, 1); return `<div class="rpm${k ? " r2" : ""}"><div class="mh">${MONF[d.getMonth()]} ${d.getFullYear()}</div><div class="rg">${WDH}${monthGrid(d.getFullYear(), d.getMonth(), cell)}</div></div>`; }).join("");
+  let foot;
+  if (!a) foot = `<span class="muted">Нажми первый день отпуска, потом последний.</span>`;
+  else if (!b) foot = `<span>С <b>${esc(dm(a))}</b>. Теперь нажми последний день.</span>`;
+  else { const n = nDays(lo, hi), y = new Date(lo).getFullYear(), left = cfgOf(pid).days - takenIn(pid, y) - inYear({ from: lo, to: hi }, y), ov = overlaps(pid, lo, hi), mine = own.find(v => v.from <= hi && v.to >= lo);
+    foot = `<div><b>${esc(vRange(lo, hi))}</b> · ${n} дн. · ${left >= 0 ? `останется ${left}` : `<b class="bad">сверх лимита на ${-left}</b>`}</div>
+      ${ov.length ? `<div class="vwarn">Пересекается: ${ov.map(v => `${esc(surname(v.pid))} ${esc(vRange(v.from, v.to))}`).join(", ")}</div>` : ""}
+      ${mine ? `<div class="vwarn">У тебя уже есть отпуск в эти дни (${esc(vRange(mine.from, mine.to))}).</div>` : ""}
+      <div class="vact"><button class="btn" id="vadd"${mine ? " disabled" : ""}>Добавить отпуск</button><button class="btn ghost" id="vclr">Сбросить</button></div>`; }
+  return `<div class="vcard"><div class="vph"><h3>Новый отпуск</h3><label class="small muted">для <select id="vwho">${allPeople().map(p => `<option value="${esc(p.id)}"${p.id === pid ? " selected" : ""}>${esc(person(p.id).name)}</option>`).join("")}</select></label></div>
+    <div class="rnav"><button class="xb" data-vpm="-1" aria-label="Раньше">‹</button><button class="xb" data-vpm="1" aria-label="Позже">›</button></div>
+    <div class="rp" id="rp">${ms}</div>
+    <div class="vfoot">${foot}</div>${vMsg ? `<div class="vok">${esc(vMsg)}</div>` : ""}
+    ${allow ? `<p class="small muted">Дни до ${esc(dm(allow))} ${new Date(allow).getFullYear()} закрыты: с этой даты можно уходить в отпуск.</p>` : ""}</div>`;
+}
+
+function personPanel(pid) {
+  const L = vacList().filter(v => v.pid === pid), td = vToday(), c = cfgOf(pid);
+  const rows = L.length ? L.map(v => { const ov = overlaps(pid, v.from, v.to), st = v.to < td ? "прошёл" : v.from <= td ? "сейчас" : "";
+    return `<div class="vli${v.to < td ? " past" : ""}"><div><b>${esc(vRange(v.from, v.to))}</b> <span class="muted">· ${nDays(v.from, v.to)} дн.${st ? " · " + st : ""}</span>
+      ${ov.length ? `<div class="vwarn sm">Пересекается: ${ov.map(o => `${esc(surname(o.pid))} ${esc(vRange(Math.max(o.from, v.from), Math.min(o.to, v.to)))}`).join(", ")}</div>` : ""}</div>
+      ${v.src === "вручную" ? `<button class="btn ghost sm" data-vdel="${esc(v.id)}">Удалить</button>` : `<span class="small muted">из графика</span>`}</div>`; }).join("") : `<p class="muted small">Отпусков пока нет.</p>`;
+  return `<div class="vpb">${vBar(pid, vY)}${rows}
+    <div class="vset"><label>Дней отпуска в году<input type="number" min="0" max="365" inputmode="numeric" data-vcfg="days" data-pid="${esc(pid)}" value="${c.days}"></label>
+    <label>Можно уходить с<input type="date" data-vcfg="allow" data-pid="${esc(pid)}" value="${esc(c.allow)}"></label></div></div>`;
+}
+
+function teamCalHtml() {
+  const L = vacList(), td = vToday();
+  const cell = (t, i) => { const on = L.filter(v => t >= v.from && t <= v.to).map(v => v.pid).filter((p, k, a) => a.indexOf(p) === k);
+    const cols = on.map(p => avOf(p).c), n = cols.length;
+    const bg = n === 1 ? `background:color-mix(in srgb,${cols[0]} 24%,var(--panel))` : n > 1 ? `background:linear-gradient(135deg,${cols.map((c, k) => `color-mix(in srgb,${c} 26%,var(--panel)) ${k / n * 100}% ${(k + 1) / n * 100}%`).join(",")})` : "";
+    return `<div class="vcd${isWe(t) ? " we" : ""}${n > 1 ? " cross" : ""}${t === td ? " td" : ""}" style="${esc(bg)}"><span class="dn">${i}</span>${n > 1 ? `<span class="xbadge" title="Пересечение отпусков">${n}</span>` : ""}
+      <span class="who">${on.slice(0, 4).map(p => { const a = avOf(p); return `<span style="background:${esc(a.c)}" title="${esc(person(p).name)}">${avIn(a)}</span>`; }).join("")}</span>${n === 1 ? `<span class="nm">${esc(surname(on[0]))}</span>` : ""}</div>`; };
+  const any = L.some(v => v.to >= +new Date(vtm.y, vtm.m, 1) && v.from <= +new Date(vtm.y, vtm.m + 1, 0));
+  return `<div class="calh"><button class="xb" data-vtm="-1" aria-label="Предыдущий месяц">‹</button><h3 style="margin:0">${MONF[vtm.m]} ${vtm.y}</h3><button class="xb" data-vtm="1" aria-label="Следующий месяц">›</button></div>
+    <div class="vcal">${WDH}${monthGrid(vtm.y, vtm.m, cell)}</div>${any ? "" : `<p class="small muted">В этом месяце никто не в отпуске.</p>`}`;
+}
+
+function vVac() {
+  if (!vpid) vpid = me;
+  if (!vpm) { const y = vY > vNow.getFullYear() ? vY : vNow.getFullYear(), m = vY > vNow.getFullYear() ? 0 : vNow.getMonth(); vpm = { y, m }; }
+  if (!vtm) { const nv = vacList().find(v => v.to >= vToday()); const d = nv ? new Date(Math.max(nv.from, vToday())) : vNow; vtm = { y: d.getFullYear(), m: d.getMonth() }; }
+  const people = allPeople();
+  return `<div class="wrap vpage">
+    <div class="vhead"><h2>Отпуска</h2><div class="yr"><button class="xb" data-vy="-1" aria-label="Предыдущий год">‹</button><b>${vY}</b><button class="xb" data-vy="1" aria-label="Следующий год">›</button></div></div>
+    <div class="vgrid">
+      <div>${pickerHtml()}</div>
+      <div class="vcard"><h3>Мой ${vY} год</h3>${vBar(me, vY)}</div>
+    </div>
+    <h3>Кто когда</h3>
+    <div class="vpl">${people.map(p => { const L = vacList().filter(v => v.pid === p.id && inYear(v, vY)), op = !!vOpen[p.id];
+      return `<div class="vp${op ? " open" : ""}"><button class="vph2" data-vp="${esc(p.id)}" aria-expanded="${op}"><span class="pdot" style="background:${esc(avOf(p.id).c)}"></span><b>${esc(surname(p.id))}</b><span class="muted small">${L.length ? L.length + " " + (L.length === 1 ? "отпуск" : L.length < 5 ? "отпуска" : "отпусков") : "нет"}</span><span class="chev" aria-hidden="true">▾</span></button>${op ? personPanel(p.id) : ""}</div>`; }).join("")}</div>
+    <h3>Календарь отпусков</h3>${teamCalHtml()}
+  </div>`;
+}
+function vHover(t) { const rp = $("#rp"); if (!rp || !vsel.a || vsel.b) return; const lo = Math.min(vsel.a, t), hi = Math.max(vsel.a, t);
+  rp.querySelectorAll("[data-vd]").forEach(x => { const v = +x.dataset.vd; x.classList.toggle("in", v >= lo && v <= hi); x.classList.toggle("s", v === lo); x.classList.toggle("e", v === hi); }); }
 
 /* ---------- WhatsApp: мини-окно и панель ---------- */
 function slotsAt(d, t) { const g = d.segs.find(g => g.a <= t && t < g.b); return g ? g.slots : (t < d.t0 ? [null, null] : d.segs[d.segs.length - 1].slots); }
@@ -571,6 +687,14 @@ document.addEventListener("click", e => {
   if (t.closest("#watog")) { waMin = !waMin; ls.set("waMin", waMin); renderWA(); tick(); return; }
   if (t.id === "waopen") { openSheet(true, "wa"); return; }
   if (t.id === "ovclose" || t.id === "ov") { openSheet(false); return; }
+  const vdb = t.closest("[data-vd]"); if (vdb) { const v = +vdb.dataset.vd; vMsg = ""; if (!vsel.a || vsel.b) vsel = { a: v, b: null }; else vsel.b = v; render(); return; }
+  if (t.id === "vclr") { vsel = { a: null, b: null }; vMsg = ""; render(); return; }
+  if (t.id === "vadd" && vsel.a && vsel.b) { const lo = Math.min(vsel.a, vsel.b), hi = Math.max(vsel.a, vsel.b), v = { id: "v" + Date.now(), pid: vpid, from: ymd(lo), to: ymd(hi), type: "от" };
+    vacs[v.id] = v; ls.set("vacs", vacs); put("vacations/" + v.id, v); vsel = { a: null, b: null }; vMsg = `Добавлено: ${vRange(lo, hi)}, ${nDays(lo, hi)} дн. Можно сразу выбрать следующий.`; vOpen[vpid] = true; render(); return; }
+  const vpm2 = t.closest("[data-vpm]"); if (vpm2) { const d = new Date(vpm.y, vpm.m + +vpm2.dataset.vpm, 1); vpm = { y: d.getFullYear(), m: d.getMonth() }; render(); return; }
+  const vtm2 = t.closest("[data-vtm]"); if (vtm2) { const d = new Date(vtm.y, vtm.m + +vtm2.dataset.vtm, 1); vtm = { y: d.getFullYear(), m: d.getMonth() }; render(); return; }
+  const vy2 = t.closest("[data-vy]"); if (vy2) { vY += +vy2.dataset.vy; vpm = { y: vY, m: vY === vNow.getFullYear() ? vNow.getMonth() : 0 }; vtm = { y: vY, m: vpm.m }; render(); return; }
+  const vp2 = t.closest("[data-vp]"); if (vp2) { const k = vp2.dataset.vp; vOpen[k] = !vOpen[k]; render(); return; }
   const op = t.closest("[data-open]"); if (op) { openDayN = +op.dataset.open; draftImg = null; openSheet(true, "day"); return; }
   const stp = t.closest("[data-step]"); if (stp) { openDayN = Math.min(P().nd, Math.max(1, openDayN + +stp.dataset.step)); draftImg = null; renderDay(); return; }
   if (t.id === "cphoto") { const f = $("#cfile"); f.value = ""; f.click(); return; }
@@ -584,7 +708,12 @@ document.addEventListener("input", e => {
   if (e.target.id === "avn") { const n = e.target.value.trim().slice(0, 40), base = (P().byId[avEdit] || {}).name || ""; editAv(avEdit, { n: n && n !== base ? n : "", l: (n || base || "?").slice(0, 1).toUpperCase() }); const li = $("#avl"); if (li) li.value = avOf(avEdit).l; return; }
   if (e.target.id === "avl") { const l = e.target.value.trim().slice(0, 2).toUpperCase(); if (l) editAv(avEdit, { l }); }
 });
+document.addEventListener("mouseover", e => { const b = e.target.closest && e.target.closest("[data-vd]"); if (b) vHover(+b.dataset.vd); });
 document.addEventListener("change", e => {
+  if (e.target.id === "vwho") { vpid = e.target.value; vsel = { a: null, b: null }; vMsg = ""; render(); return; }
+  if (e.target.dataset && e.target.dataset.vcfg) { const pid = e.target.dataset.pid, c = cfgOf(pid), k = e.target.dataset.vcfg, val = e.target.value;
+    if (k === "days") c.days = Math.max(0, Math.min(365, Math.round(+val || 0))); else c.allow = /^\d{4}-\d\d-\d\d$/.test(val) ? val : "";
+    vcfg[pid] = { days: c.days, allow: c.allow }; ls.set("vcfg", vcfg); put("vacations/cfg_" + pid, { id: "cfg_" + pid, pid, cfg: true, days: c.days, allow: c.allow }); e.target.blur(); render(); return; }
   const t = e.target;
   if (t.id === "avfile") { const f = t.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
     img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(img.width, img.height); c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128); URL.revokeObjectURL(u); editAv(avEdit, { img: c.toDataURL("image/jpeg", 0.82) }); render(); };
@@ -655,8 +784,8 @@ async function fbInit() {
     db.collection("handoffs").onSnapshot(s => { let ch = 0; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && !!done[v.id] !== !!v.done) { done[v.id] = !!v.done; ch = 1; } }); if (ch) { ls.set("done", done); if (!busy()) render(); } }, () => {});
     db.collection("comments").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nc = {}; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.day) && typeof v.pid === "string") nc[v.id] = { id: v.id, day: v.day, pid: v.pid, text: typeof v.text === "string" ? v.text : "", img: okImg(v.img) ? v.img : "", at: typeof v.at === "string" ? v.at : "" }; });
       Object.values(cmts).forEach(c => { if (first && c && c.id && !nc[c.id]) { put("comments/" + c.id, c); nc[c.id] = c; } }); cmts = nc; try { localStorage.setItem("cmts", JSON.stringify(cmts)); } catch (e) {} if (!busy()) render(); }, () => {});
-    db.collection("vacations").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nv = {}; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.from) && /^\d{4}-\d\d-\d\d$/.test(v.to) && typeof v.pid === "string") nv[v.id] = { id: v.id, pid: v.pid, from: v.from, to: v.to, type: v.type }; });
-      Object.values(vacs).forEach(v => { if (first && !nv[v.id]) { put("vacations/" + v.id, v); nv[v.id] = v; } }); vacs = nv; ls.set("vacs", vacs); if (!busy()) render(); }, () => {});
+    db.collection("vacations").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nv = {}, nc = {}; s.docs.forEach(x => { const v = x.data(); if (v && v.cfg && typeof v.pid === "string") { nc[v.pid] = { days: Number.isFinite(+v.days) ? Math.max(0, Math.min(365, Math.round(+v.days))) : vDefDays, allow: /^\d{4}-\d\d-\d\d$/.test(v.allow || "") ? v.allow : "" }; return; } if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.from) && /^\d{4}-\d\d-\d\d$/.test(v.to) && typeof v.pid === "string") nv[v.id] = { id: v.id, pid: v.pid, from: v.from, to: v.to, type: v.type }; });
+      Object.values(vacs).forEach(v => { if (first && !nv[v.id]) { put("vacations/" + v.id, v); nv[v.id] = v; } }); vacs = nv; ls.set("vacs", vacs); Object.entries(vcfg).forEach(([k, c]) => { if (first && !nc[k]) { put("vacations/cfg_" + k, { id: "cfg_" + k, pid: k, cfg: true, ...c }); nc[k] = c; } }); vcfg = nc; ls.set("vcfg", vcfg); if (!busy()) render(); }, () => {});
   } catch (e) {}
 })();
 }
