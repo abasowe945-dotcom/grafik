@@ -789,7 +789,7 @@ function renderSheet() {
         <div class="tl2"><div class="tlh"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="tlb">${rows}<div class="tlms">${marks}</div></div>
         <div class="small muted tlleg"><i class="pl work">${ICON.office}</i> офис <i class="pl home">${ICON.home}</i> дом <i class="pl night">${ICON.night}</i> ночь <span class="tlm sel lg"></span> передача</div></div>
         ${pr.map(g => `<div class="warn">${hm(g.a)}–${hm(g.b)}: ${g.gap ? "никого нет на смене" : `доступ только у ${g.acc.length} из ${g.on.length}`}</div>`).join("")}
-        ${dh.some(x => x.out) ? `<details class="unl"><summary>Кого отвязать?</summary>${dh.filter(x => x.out).map(x => `<div class="small"><b>${hm(x.at)}</b> · ${when(x)}</div><div class="picks2 out">${ch(x.out)}</div>`).join("")}</details>` : ""}`; }
+`; }
   } else {
     const nx = AH.find(h => h.at > now - 2 * H && isMe(h)), has = sl.some(k => k && k.startsWith(me + ":"));
     body = `<div class="wme">${has ? `<div class="ok">Сейчас WhatsApp у тебя подключён.</div>` : ""}
@@ -798,9 +798,7 @@ function renderSheet() {
         <div class="small muted">Через <span class="cd" data-cd="${nx.at}" data-s="1"></span></div>` : `<div class="muted">В ближайшее время тебя привязывать не нужно.</div>`}</div>`;
   }
   $("#sheet").innerHTML = `<div class="shd"><h2>Эстафета WhatsApp</h2><button class="xb" id="ovclose" aria-label="Закрыть">×</button></div>
-    <div class="slots">${sl.map((k, j) => `<div class="slot"><span class="small muted">Место ${j + 1}</span><br><b>${esc(devName(k))}</b></div>`).join("")}</div>
-    ${strip}${body}
-    <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Место 1 закреплено за Семеновым М.Н. (Дом): он работает почти каждый будний вечер, его не отвязывают.</li><li>Рабочий телефон у Бочонина, поэтому когда он на смене, доступ у него уже есть и место 2 ему не нужно.</li><li>Место 2 по старшинству: Семенов И.Н., потом Парников, Авелов, Шадрин. Если на смене несколько человек одного уровня, показано «кто-то из них».</li><li>Пока место занято тем, кто ещё на смене и не ниже по старшинству, его не трогают.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li><li>Страница Бочонина открывается, если в «Я» выбран он: там видно, кого привязать и кого отвязать.</li></ul></details>`;
+    ${strip}${body}`;
   const ws = $("#wstrip"); if (ws) { if (waScroll == null) { const sc = ws.querySelector(".rc.sel"); sc ? wsEl(sc, false) : wsTo(t0, false); } else ws.scrollLeft = waScroll; wsMon(); ws.addEventListener("scroll", () => { waScroll = ws.scrollLeft; wsMon(); }, { passive: true }); }
 }
 const wsCellW = () => { const ws = $("#wstrip"); return ws && ws.children[1] ? ws.children[1].offsetLeft - ws.children[0].offsetLeft : 80; };
