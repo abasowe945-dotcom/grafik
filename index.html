@@ -199,6 +199,9 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .wall{display:grid;gap:8px;background:var(--sky);border-radius:14px;padding:12px;margin-top:8px}
 .wall textarea{width:100%;min-height:70px;resize:vertical}
 .wall .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wall .drop{margin-top:0}.cc{display:grid;gap:8px;justify-items:center}.ccw{position:relative;display:inline-block;line-height:0;max-width:100%;overflow:hidden;border-radius:10px;touch-action:none;user-select:none}
+.ccw img{max-width:100%;max-height:360px;display:block}.ccr{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.5);outline:2px solid #fff;cursor:move}
+.ccr i{position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)}.ccr i[data-h=nw]{left:-3px;top:-3px;cursor:nwse-resize}.ccr i[data-h=ne]{right:-3px;top:-3px;cursor:nesw-resize}.ccr i[data-h=sw]{left:-3px;bottom:-3px;cursor:nesw-resize}.ccr i[data-h=se]{right:-3px;bottom:-3px;cursor:nwse-resize}
 .wall .prev img{max-height:120px;border-radius:10px;display:block}
 .pal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .pal button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}
@@ -490,9 +493,14 @@ function renderDay() {
     <h3>Комментарии</h3>
     ${posts.map(c => `<div class="post">${avS(c.pid)}<div><div class="meta"><b style="color:var(--ink)">${esc(person(c.pid).name)}</b><span>${esc(dm(Date.parse(c.at)))}, ${hm(Date.parse(c.at))}</span>${c.pid === me ? `<button data-cdel="${esc(c.id)}">удалить</button>` : ""}</div>${c.text ? `<div class="tx">${esc(c.text)}</div>` : ""}${okImg(c.img) ? `<img alt="Фото" src="${esc(c.img)}">` : ""}</div></div>`).join("") || `<p class="muted small">Пока пусто.</p>`}
     <form class="wall" id="cform"><textarea id="ctext" placeholder="Комментарий к дню: замена, заявка, заметка…" aria-label="Комментарий"></textarea>
-      ${draftImg ? `<div class="prev"><img alt="Фото к отправке" src="${esc(draftImg)}"></div>` : ""}
+      ${ccrop ? `<div class="cc"><div class="ccw" id="ccw"><img id="ccimg" alt="Обрезка фото" src="${esc(ccrop.url)}" draggable="false"><div class="ccr" id="ccr">${["nw","ne","sw","se"].map(h => `<i data-h="${h}"></i>`).join("")}</div></div>
+        <div class="seg">${[["0","Свободно"],["1","1:1"],["1.3333","4:3"],["1.7778","16:9"]].map(([v, l]) => `<button type="button" data-ar="${v}" aria-pressed="${String(ccrop.ar) === v}">${l}</button>`).join("")}</div>
+        <div class="small muted">Потяни за углы рамки, чтобы обрезать, или двигай рамку целиком.</div>
+        <div class="acts"><button type="button" class="btn" id="ccok">Обрезать</button><button type="button" class="btn ghost" id="ccfull">Без обрезки</button><button type="button" class="btn ghost" id="ccno">Отмена</button></div></div>`
+      : draftImg ? `<div class="prev"><img alt="Фото к отправке" src="${esc(draftImg)}"></div>` : `<div class="drop" id="cdrop">Перетащи фото сюда или нажми <b>Ctrl+V</b></div>`}
       <div class="acts"><button type="button" class="btn ghost" id="cphoto">${draftImg ? "Другое фото" : "Прикрепить фото"}</button>${draftImg ? `<button type="button" class="btn ghost" id="cnophoto">Убрать фото</button>` : ""}<button class="btn" type="submit" style="margin-left:auto">Отправить</button></div>
       <span class="small muted" id="cmsg">Автор: ${esc(person(me).name)}</span></form>`;
+  if (ccrop) requestAnimationFrame(ccPlace);
 }
 
 /* ---------- Команда ---------- */
@@ -545,10 +553,30 @@ let crDrag = null;
 document.addEventListener("pointerdown", e => { if (crop && e.target.id === "crc") { e.target.setPointerCapture(e.pointerId); crDrag = { x: e.clientX, y: e.clientY, ox: crop.x, oy: crop.y }; } });
 document.addEventListener("pointermove", e => { if (crDrag && crop) { crop.x = crDrag.ox + e.clientX - crDrag.x; crop.y = crDrag.oy + e.clientY - crDrag.y; drawCrop(); } });
 document.addEventListener("pointerup", () => { crDrag = null; });
-document.addEventListener("dragover", e => { if (avEdit && route() === "team" && [...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); $("#avdrop")?.classList.add("over"); } });
-document.addEventListener("dragleave", e => { if (e.target.id === "avdrop") e.target.classList.remove("over"); });
-document.addEventListener("drop", e => { if (!avEdit || route() !== "team") return; const f = [...(e.dataTransfer?.files || [])].find(f => /^image\//.test(f.type)); if (f) { e.preventDefault(); startCrop(f); } });
-document.addEventListener("paste", e => { if (!avEdit || route() !== "team" || sheetOpen) return; const it = [...(e.clipboardData?.items || [])].find(i => /^image\//.test(i.type)); if (it) { e.preventDefault(); startCrop(it.getAsFile()); } });
+document.addEventListener("dragover", e => { if (sheetOpen && sheetMode === "day" && [...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); $("#cdrop")?.classList.add("over"); return; } if (avEdit && route() === "team" && [...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); $("#avdrop")?.classList.add("over"); } });
+document.addEventListener("dragleave", e => { if (e.target.id === "avdrop" || e.target.id === "cdrop") e.target.classList.remove("over"); });
+document.addEventListener("drop", e => { if (sheetOpen && sheetMode === "day") { const f = [...(e.dataTransfer?.files || [])].find(f => /^image\//.test(f.type)); if (f) { e.preventDefault(); startCC(f); } return; } if (!avEdit || route() !== "team") return; const f = [...(e.dataTransfer?.files || [])].find(f => /^image\//.test(f.type)); if (f) { e.preventDefault(); startCrop(f); } });
+document.addEventListener("paste", e => { if (sheetOpen && sheetMode === "day") { const it = [...(e.clipboardData?.items || [])].find(i => /^image\//.test(i.type)); if (it) { e.preventDefault(); startCC(it.getAsFile()); } return; } if (!avEdit || route() !== "team" || sheetOpen) return; const it = [...(e.clipboardData?.items || [])].find(i => /^image\//.test(i.type)); if (it) { e.preventDefault(); startCrop(it.getAsFile()); } });
+
+/* ---------- Фото к комментарию: обрезка ---------- */
+let ccrop = null, ccDrag = null;
+const keepDay = () => { const tx = $("#ctext")?.value || ""; renderDay(); if ($("#ctext")) $("#ctext").value = tx; };
+function startCC(file) { if (!file || !/^image\//.test(file.type)) return; const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => { if (ccrop) URL.revokeObjectURL(ccrop.url); const W = img.naturalWidth, Hh = img.naturalHeight; ccrop = { img, url: u, W, H: Hh, ar: 0, r: { x: W * .05, y: Hh * .05, w: W * .9, h: Hh * .9 } }; keepDay(); requestAnimationFrame(() => $("#ccw")?.scrollIntoView({ block: "center", behavior: "smooth" })); }; img.src = u; }
+function ccAspect() { const r = ccrop.r, ar = ccrop.ar; let w = r.w, h = w / ar; if (h > ccrop.H) { h = ccrop.H; w = h * ar; } if (w > ccrop.W) { w = ccrop.W; h = w / ar; } const cx = r.x + r.w / 2, cy = r.y + r.h / 2; r.w = w; r.h = h; r.x = Math.max(0, Math.min(ccrop.W - w, cx - w / 2)); r.y = Math.max(0, Math.min(ccrop.H - h, cy - h / 2)); }
+function ccPlace() { const im = $("#ccimg"), el = $("#ccr"); if (!ccrop || !im || !el) return; if (!im.complete || !im.clientWidth) { im.onload = ccPlace; return; } const k = im.clientWidth / ccrop.W, r = ccrop.r;
+  Object.assign(el.style, { left: r.x * k + "px", top: r.y * k + "px", width: r.w * k + "px", height: r.h * k + "px" }); }
+function ccFinish(full) { const r = full ? { x: 0, y: 0, w: ccrop.W, h: ccrop.H } : ccrop.r, k = Math.min(1, 1000 / Math.max(r.w, r.h)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(r.w * k)); c.height = Math.max(1, Math.round(r.h * k)); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(ccrop.img, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+  draftImg = c.toDataURL("image/jpeg", 0.72); URL.revokeObjectURL(ccrop.url); ccrop = null; keepDay(); }
+document.addEventListener("pointerdown", e => { if (!ccrop || !e.target.closest?.("#ccr")) return; e.preventDefault(); const im = $("#ccimg"); e.target.setPointerCapture?.(e.pointerId);
+  ccDrag = { h: e.target.dataset.h || "", x: e.clientX, y: e.clientY, r: { ...ccrop.r }, k: im.clientWidth / ccrop.W }; });
+document.addEventListener("pointermove", e => { if (!ccDrag || !ccrop) return; const d = ccDrag, dx = (e.clientX - d.x) / d.k, dy = (e.clientY - d.y) / d.k, W = ccrop.W, Hh = ccrop.H, M = Math.max(20, Math.min(W, Hh) * .05); let { x, y, w, h } = d.r;
+  if (!d.h) { x = Math.max(0, Math.min(W - w, x + dx)); y = Math.max(0, Math.min(Hh - h, y + dy)); }
+  else { let x2 = x + w, y2 = y + h; if (d.h.includes("w")) x = Math.max(0, Math.min(x2 - M, x + dx)); else x2 = Math.min(W, Math.max(x + M, x2 + dx)); if (d.h.includes("n")) y = Math.max(0, Math.min(y2 - M, y + dy)); else y2 = Math.min(Hh, Math.max(y + M, y2 + dy)); w = x2 - x; h = y2 - y;
+    if (ccrop.ar) { const ar = ccrop.ar; if (w / h > ar) w = h * ar; else h = w / ar; if (d.h.includes("w")) x = x2 - w; if (d.h.includes("n")) y = y2 - h; } }
+  ccrop.r = { x, y, w, h }; ccPlace(); });
+document.addEventListener("pointerup", () => { ccDrag = null; });
 
 /* ---------- Отпуска ---------- */
 const MONF = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
@@ -692,7 +720,7 @@ function renderSheet() {
     <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Устройство остаётся привязанным, пока место не понадобится; отвязывается то, что снова понадобится позже всех.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li></ul></details>`;
   const dp = $("#dpick"), sb = dp && dp.querySelector('[aria-pressed="true"]'); if (sb) dp.scrollLeft = sb.offsetLeft - dp.clientWidth / 2;
 }
-function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; } }
+function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; if (ccrop) { URL.revokeObjectURL(ccrop.url); ccrop = null; } } }
 
 function tick() {
   const now = Date.now();
@@ -740,6 +768,10 @@ document.addEventListener("click", e => {
   const vp2 = t.closest("[data-vp]"); if (vp2) { const k = vp2.dataset.vp; vOpen[k] = !vOpen[k]; render(); return; }
   const op = t.closest("[data-open]"); if (op) { openDayN = +op.dataset.open; draftImg = null; openSheet(true, "day"); return; }
   const stp = t.closest("[data-step]"); if (stp) { openDayN = Math.min(P().nd, Math.max(1, openDayN + +stp.dataset.step)); draftImg = null; renderDay(); return; }
+  if (t.id === "cdrop") { const f = $("#cfile"); f.value = ""; f.click(); return; }
+  const arb = t.closest("[data-ar]"); if (arb && ccrop) { ccrop.ar = +arb.dataset.ar || 0; if (ccrop.ar) ccAspect(); document.querySelectorAll("[data-ar]").forEach(b => b.setAttribute("aria-pressed", b === arb)); ccPlace(); return; }
+  if (t.id === "ccok" || t.id === "ccfull") { ccFinish(t.id === "ccfull"); return; }
+  if (t.id === "ccno") { URL.revokeObjectURL(ccrop.url); ccrop = null; keepDay(); return; }
   if (t.id === "cphoto") { const f = $("#cfile"); f.value = ""; f.click(); return; }
   if (t.id === "cnophoto") { draftImg = null; const tx = $("#ctext").value; renderDay(); $("#ctext").value = tx; return; }
   const cd = t.closest("[data-cdel]"); if (cd) { const id = cd.dataset.cdel; delete cmts[id]; ls.set("cmts", cmts); del("comments/" + id); renderDay(); render(); return; }
@@ -760,9 +792,7 @@ document.addEventListener("change", e => {
     vcfg[pid] = { days: c.days, allow: c.allow }; ls.set("vcfg", vcfg); put("vacations/cfg_" + pid, { id: "cfg_" + pid, pid, cfg: true, days: c.days, allow: c.allow }); e.target.blur(); render(); return; }
   const t = e.target;
   if (t.id === "avfile") { startCrop(t.files[0]); return; }
-  if (t.id === "cfile") { const f = t.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
-    img.onload = () => { const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); draftImg = c.toDataURL("image/jpeg", 0.72); const tx = $("#ctext")?.value || ""; renderDay(); $("#ctext").value = tx; };
-    img.src = u; return; }
+  if (t.id === "cfile") { startCC(t.files[0]); return; }
   if (t.matches("[data-done]")) { done[t.dataset.done] = t.checked; ls.set("done", done); put("handoffs/" + t.dataset.done, { id: t.dataset.done, done: t.checked, at: new Date().toISOString() }); t.closest(".ho").classList.toggle("done", t.checked); renderWA(); tick(); }
   if (t.id === "me") { me = t.value; ls.set("me", me); render(); }
   if (t.id === "mon") { mk = t.value; selDay = null; headerInit(); render(); }
