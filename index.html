@@ -279,7 +279,7 @@ const MONTHS = {
 </script>
 <script>
 {
-const CONFIG = { phoneOwner: "bochonin", slots: 2, pin: "semenov_m", phoneAcc: false, defaultMe: "parnikov", pay: { 7: "Аванс", 22: "Зарплата" } };
+const CONFIG = { phoneOwner: "bochonin", slots: 2, pin: "semenov_m", phoneAcc: true, defaultMe: "parnikov", pay: { 7: "Аванс", 22: "Зарплата" } };
 // s/e = начало и конец (часы), h = оплачиваемые часы
 const SH = {
   "Я8":  { s: 9,  e: 18, h: 8,  lb: "Офис",     per: "day" },
@@ -728,7 +728,7 @@ function renderSheet() {
     <div class="seg">${[["mine","Мои"],["day","По дням"],["all","Все"]].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${sheetTab === k}">${t}</button>`).join("")}</div>
     ${body}
     ${nWarn ? `<p class="small muted">Предупреждений в месяце: ${nWarn}, они отмечены красной рамкой во вкладке «По дням».</p>` : ""}
-    <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Место 1 закреплено за Семеновым М.Н. (Дом): он работает почти каждый будний вечер, его не отвязывают.</li><li>Место 2 по старшинству: Бочонин, потом Семенов И.Н., потом Парников, Авелов, Шадрин. Если на смене несколько человек одного уровня, показано «кто-то из них».</li><li>Пока место занято тем, кто ещё на смене и не ниже по старшинству, его не трогают.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li></ul></details>`;
+    <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Место 1 закреплено за Семеновым М.Н. (Дом): он работает почти каждый будний вечер, его не отвязывают.</li><li>Рабочий телефон у Бочонина, поэтому когда он на смене, доступ у него уже есть и место 2 ему не нужно.</li><li>Место 2 по старшинству: Семенов И.Н., потом Парников, Авелов, Шадрин (Бочонин, только если телефон не при нём). Если на смене несколько человек одного уровня, показано «кто-то из них».</li><li>Пока место занято тем, кто ещё на смене и не ниже по старшинству, его не трогают.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li></ul></details>`;
   const dp = $("#dpick"), sb = dp && dp.querySelector('[aria-pressed="true"]'); if (sb) dp.scrollLeft = sb.offsetLeft - dp.clientWidth / 2;
 }
 function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; if (ccrop) { URL.revokeObjectURL(ccrop.url); ccrop = null; } } }
