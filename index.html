@@ -84,6 +84,13 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600}
 .tag svg{width:12px;height:12px;opacity:.7}
 .muted{color:var(--mut)}.small{font-size:14px}
+.tree{display:grid;gap:26px;margin:18px 0}
+.lvl{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;position:relative}
+.lvl+.lvl::before{content:"";position:absolute;top:-26px;left:50%;height:26px;border-left:2px solid var(--line)}
+.tc{width:min(300px,100%);background:#fff;border:1px solid var(--line)}
+.tn{display:flex;align-items:center;gap:7px}
+.st{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:middle;margin:0 4px 0 8px}.tn .st{margin:0}
+.st-on{background:#22a45d;box-shadow:0 0 0 3px #22a45d33}.st-off{background:var(--red)}.st-later{background:#f2b01e}
 .vrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;background:var(--sky);padding:14px;border-radius:16px}
 .vform label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
@@ -238,6 +245,8 @@ const DEVI = {
   pc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="5" width="12" height="9" rx="1"/><path d="M5 19h5M7.5 14v5"/><rect x="16" y="3" width="6.5" height="17" rx="1"/><path d="M18.3 7h2M18.3 10h2"/></svg>'
 };
 const CASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 8.8v6.4M14.1 10.3c-.4-.5-1.1-.8-2-.8-1.1 0-2 .6-2 1.3s.9 1.1 2 1.3 2 .6 2 1.4-.9 1.4-2 1.4c-.9 0-1.6-.3-2.1-.8M5 9v.01M19 15v.01"/></svg>';
+const ROLE = { bochonin: "Руководитель", semenov_i: "Старший", parnikov: "Специалист", avelov: "Специалист", shadrin: "Специалист", semenov_m: "Специалист, 3 ч в день" };
+const LEVELS = [["bochonin"], ["semenov_i"], ["parnikov", "avelov", "shadrin"], ["semenov_m"]];
 const PAL = ["#4a8bcf","#1a73e8","#3aa76d","#0b8043","#f4511e","#e67c73","#f6bf26","#8e24aa","#7986cb","#039be5","#616161","#d81b60"];
 const MON = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
 const WD = ["вс","пн","вт","ср","чт","пт","сб"];
@@ -385,7 +394,7 @@ function calCell(d, i, now) {
   const pay = CONFIG.pay[i];
   return `<button class="cd-d${k ? " k-" + k : vac ? " k-vac" : c === "вых" ? " k-offd" : ""}${pay ? " pay" : ""}${isWe(t) ? " we" : ""}${past ? " past" : ""}${isToday ? " today" : ""}" data-open="${i}" aria-label="${i} ${MON[d.m - 1]}, кто на смене">
     <span class="dn">${i}${pay ? `<span class="paytag" title="${esc(pay)}">${CASH}<span>${esc(pay)}</span></span>` : ""}</span>${k ? `<span class="ci">${ICON[k]}</span>` : ""}${lb}
-    <span class="who">${who.map(p => { const a = avOf(p), wk = onDay(d, i).some(v => v.p === p && v.k === "office"); return `<i title="${esc(person(p).name)}: ${wk ? "рабочий ноутбук" : "домашний ПК"}"><span style="background:${esc(a.c)}">${avIn(a)}</span>${wk ? DEVI.laptop : DEVI.pc}</i>`; }).join("")}</span>
+    <span class="who">${who.map(p => { const a = avOf(p); return `<span style="background:${esc(a.c)}" title="${esc(person(p).name)}">${avIn(a)}</span>`; }).join("")}</span>
     ${nC ? `<span class="cm" title="Комментарии">${nC}</span>` : ""}</button>`;
 }
 function vHome() {
@@ -423,16 +432,19 @@ function renderDay() {
 
 /* ---------- Команда ---------- */
 function vTeam() {
-  const d = P(), now = Date.now();
-  const st = d.M.people.map(p => { const bl = d.blocks[p.id] || [], cur = bl.find(b => b.s <= now && now < b.e), nx = bl.find(b => b.s > now); return { p, cur, nx, vac: onVac(p.id, +new Date(new Date(now).setHours(0, 0, 0, 0))) }; });
-  const grp = { office: [], home: [], rest: [] };
-  st.forEach(x => { if (!x.cur) grp.rest.push(x); else { x.v = x.cur.parts.find(v => v.s <= now && now < v.e) || x.cur.parts[0]; (x.v.k === "office" ? grp.office : grp.home).push(x); } });
-  const card = x => `<div class="card person">${avatar(x.p.id)}<div><b>${esc(person(x.p.id).name)}</b><br>
-    ${x.cur ? `${tagK(x.v)} <span class="small">до ${hm(x.cur.e)}, осталось <span data-cd="${x.cur.e}" data-s="1"></span></span>` : x.vac ? `<span class="small">в отпуске до ${esc(dm(x.vac.to))}</span>` : x.nx ? `<span class="small muted">следующая: ${esc(lbl(x.nx.parts[0].c))}, ${esc(dm(x.nx.s))}, ${hm(x.nx.s)}</span>` : `<span class="small muted">смен в этом месяце больше нет</span>`}</div></div>`;
-  const sec = (t, a) => `<h2>${t} <span class="muted">${a.length}</span></h2>${a.length ? `<div class="grid2">${a.map(card).join("")}</div>` : `<p class="muted">Никого</p>`}`;
-  return `<div class="wrap"><p class="muted small" style="margin-top:18px">Нажми на кружок, чтобы поменять имя, цвет, букву или фото. Свою аватарку видят все, а версия для коллеги видна только тебе.</p>
+  const d = curD(), now = Date.now(), t0d = +new Date(new Date(now).setHours(0, 0, 0, 0)), di = new Date(now).getDate(), inM = now >= d.t0 && now < d.t1;
+  const card = pid => {
+    const bl = d.blocks[pid] || [], cur = bl.find(b => b.s <= now && now < b.e), nx = bl.find(b => b.s > now), vac = onVac(pid, t0d);
+    const code = inM ? (d.codes[pid] || [])[di - 1] : "-", offToday = !cur && (code === "вых" || VAC[code] || vac || code === "-" || !bl.some(b => b.s < t0d + 864e5 && b.e > t0d));
+    const v = cur && (cur.parts.find(v => v.s <= now && now < v.e) || cur.parts[0]);
+    const st = cur ? "on" : offToday ? "off" : "later";
+    const txt = cur ? `${tagK(v)} <span class="small">до ${hm(cur.e)}</span>` : vac ? `<span class="small">в отпуске до ${esc(dm(vac.to))}</span>` : offToday ? `<span class="small">выходной${nx ? ", следующая смена " + esc(dm(nx.s)) + " в " + hm(nx.s) : ""}</span>` : `<span class="small">сегодня смена с ${hm(nx.s)}</span>`;
+    return `<div class="card person tc">${avatar(pid)}<div><div class="tn"><i class="st st-${st}" title="${st === "on" ? "работает" : st === "off" ? "выходной" : "смена позже"}"></i><b>${esc(person(pid).name)}</b></div><div class="small muted">${esc(ROLE[pid] || "Специалист")}</div>${txt}</div></div>`;
+  };
+  const ids = d.M.people.map(p => p.id), lv = LEVELS.map(l => l.filter(id => ids.includes(id))); ids.forEach(id => { if (!LEVELS.flat().includes(id)) lv[2].push(id); });
+  return `<div class="wrap"><p class="muted small" style="margin-top:18px">Нажми на кружок, чтобы поменять имя, цвет, букву или фото. <i class="st st-on"></i> работает сейчас <i class="st st-later"></i> смена сегодня позже <i class="st st-off"></i> выходной</p>
     ${avEdit ? avEditor() : ""}
-    ${sec("В офисе", grp.office)}${sec("Из дома", grp.home)}${sec("Не на смене", grp.rest)}</div>`;
+    <div class="tree">${lv.filter(l => l.length).map(l => `<div class="lvl">${l.map(card).join("")}</div>`).join("")}</div></div>`;
 }
 function avEditor() {
   const pid = avEdit, mine = pid === me, a = avOf(pid), hasO = !!ovr[pid], o = avFrom(pid, own[pid]);
