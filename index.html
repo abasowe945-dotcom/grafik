@@ -104,7 +104,7 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .tc{width:min(300px,100%);background:var(--panel);border:1px solid var(--line)}
 .tn{display:flex;align-items:center;gap:7px}
 .st{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:middle;margin:0 4px 0 8px}.tn .st{margin:0}
-.st-on{background:#22a45d;box-shadow:0 0 0 3px #22a45d33}.st-off{background:var(--red)}.st-later{background:#f2b01e}
+.st-on{background:#22a45d;box-shadow:0 0 0 3px #22a45d33}.st-off{background:var(--red)}.st-later{background:#f2b01e}.st-done{background:var(--mut)}
 .drop{margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--mut);font-size:14px;cursor:pointer;transition:background .15s,border-color .15s}.drop:hover,.drop.over{border-color:var(--blue);background:var(--sky);color:var(--ink)}
 .crop{margin-top:12px;display:grid;justify-items:center;gap:8px}.crop canvas{border-radius:50%;cursor:grab;touch-action:none;box-shadow:0 0 0 4px var(--sky),0 0 0 5px var(--line);background:var(--off)}.crop canvas:active{cursor:grabbing}.crop input[type=range]{width:220px;accent-color:var(--blue)}
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.yr{display:flex;align-items:center;gap:8px;font-size:18px}
@@ -493,15 +493,17 @@ function renderDay() {
 function vTeam() {
   const d = curD(), now = Date.now(), t0d = +new Date(new Date(now).setHours(0, 0, 0, 0)), di = new Date(now).getDate(), inM = now >= d.t0 && now < d.t1;
   const card = pid => {
-    const bl = d.blocks[pid] || [], cur = bl.find(b => b.s <= now && now < b.e), nx = bl.find(b => b.s > now), vac = onVac(pid, t0d);
+    const bl = d.blocks[pid] || [], cur = bl.find(b => b.s <= now && now < b.e), nx = keys.filter(k => k >= d.mk).flatMap(k => D[k].blocks[pid] || []).find(b => b.s > now), vac = onVac(pid, t0d);
+    const when = t => { const dd = Math.round((+new Date(new Date(t).setHours(0, 0, 0, 0)) - t0d) / 864e5); return (dd === 0 ? "сегодня" : dd === 1 ? "завтра" : dm(t)) + " в " + hm(t); };
+    const laterToday = !cur && nx && nx.s < t0d + 864e5, doneToday = !cur && !laterToday && bl.some(b => b.e <= now && b.e > t0d);
     const code = inM ? (d.codes[pid] || [])[di - 1] : "-", offToday = !cur && (code === "вых" || VAC[code] || vac || code === "-" || !bl.some(b => b.s < t0d + 864e5 && b.e > t0d));
     const v = cur && (cur.parts.find(v => v.s <= now && now < v.e) || cur.parts[0]);
-    const st = cur ? "on" : offToday ? "off" : "later";
-    const txt = cur ? `${tagK(v)} <span class="small">до ${hm(cur.e)}</span>` : vac ? `<span class="small">в отпуске до ${esc(dm(vac.to))}</span>` : offToday ? `<span class="small">выходной${nx ? ", следующая смена " + esc(dm(nx.s)) + " в " + hm(nx.s) : ""}</span>` : `<span class="small">сегодня смена с ${hm(nx.s)}</span>`;
-    return `<div class="card person tc">${avatar(pid)}<div><div class="tn"><i class="st st-${st}" title="${st === "on" ? "работает" : st === "off" ? "выходной" : "смена позже"}"></i><b>${esc(person(pid).name)}</b></div><div class="small muted">${esc(ROLE[pid] || "Специалист")}</div>${txt}</div></div>`;
+    const st = cur ? "on" : laterToday ? "later" : doneToday ? "done" : "off";
+    const txt = cur ? `${tagK(v)} <span class="small">до ${hm(cur.e)}</span>` : vac ? `<span class="small">в отпуске до ${esc(dm(vac.to))}</span>` : laterToday ? `<span class="small">сегодня смена с ${hm(nx.s)}</span>` : doneToday ? `<span class="small">смена закончилась${nx ? ", следующая " + esc(when(nx.s)) : ""}</span>` : `<span class="small">выходной${nx ? ", следующая смена " + esc(when(nx.s)) : ""}</span>`;
+    return `<div class="card person tc">${avatar(pid)}<div><div class="tn"><i class="st st-${st}" title="${st === "on" ? "работает" : st === "off" ? "выходной" : st === "done" ? "смена закончилась" : "смена позже"}"></i><b>${esc(person(pid).name)}</b></div><div class="small muted">${esc(ROLE[pid] || "Специалист")}</div>${txt}</div></div>`;
   };
   const ids = d.M.people.map(p => p.id), lv = LEVELS.map(l => l.filter(id => ids.includes(id))); ids.forEach(id => { if (!LEVELS.flat().includes(id)) lv[2].push(id); });
-  return `<div class="wrap"><p class="muted small" style="margin-top:18px">Нажми на кружок, чтобы поменять имя, цвет, букву или фото. <i class="st st-on"></i> работает сейчас <i class="st st-later"></i> смена сегодня позже <i class="st st-off"></i> выходной</p>
+  return `<div class="wrap"><p class="muted small" style="margin-top:18px">Нажми на кружок, чтобы поменять имя, цвет, букву или фото. <i class="st st-on"></i> работает сейчас <i class="st st-later"></i> смена сегодня позже <i class="st st-done"></i> смена закончилась <i class="st st-off"></i> выходной</p>
     ${avEdit ? avEditor() : ""}
     <div class="tree">${lv.filter(l => l.length).map(l => `<div class="lvl">${l.map(card).join("")}</div>`).join("")}</div></div>`;
 }
