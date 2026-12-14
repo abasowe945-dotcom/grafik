@@ -226,6 +226,7 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .picks2{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px}.picks2.in{background:var(--t-home)}.picks2.out{background:var(--t-offd)}
 .pick2{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--panel) 75%,transparent);min-width:200px;flex:1}.pick2 .pl{width:30px;height:30px;border-radius:8px}.pick2 .pl svg{width:18px;height:18px}.pick2 b{font-size:16px}.pick2 .pk{margin-left:auto}
 @media(max-width:560px){.reel .rc{flex-basis:88px}.rch{white-space:normal;font-size:12px;line-height:1.1}.rch b{text-overflow:clip}.tln{font-size:12px}.tlh,.tlr{grid-template-columns:72px 1fr}.tlh{padding-left:72px}.tlms{left:72px}.tlt i span{display:none}.pick2{min-width:0}}
+.unl{margin-top:10px;background:var(--sky);border-radius:14px;padding:10px 14px}.unl summary{cursor:pointer;font-weight:600;color:var(--c-offd)}.unl[open] summary{margin-bottom:8px}.unl .picks2{margin-bottom:6px}
 .ho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ho .t{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
 @media(max-width:560px){.ho{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.ho .t{grid-column:1/-1}}
@@ -771,7 +772,7 @@ function renderSheet() {
     <div class="reelw"><div class="wstrip reel" id="wstrip">${HL.map((h, n) => { const nd = n === 0 || dayOf(HL[n - 1].at) !== dayOf(h.at);
       return `<button class="rc${h.id === waSelH ? " sel" : ""}${h.at < now - 2 * H ? " past" : ""}${nd ? " nd" : ""}" data-hid="${esc(h.id)}" data-wd="${dayOf(h.at)}" data-t="${dayOf(h.at)}">
         <span class="rd">${nd ? `${new Date(h.at).getDate()} ${MON[new Date(h.at).getMonth()]}, ${WD[new Date(h.at).getDay()]}` : "&nbsp;"}</span><span class="rt">${hm(h.at)}</span>
-        <span class="rin">${chip(h.inn)}${(h.alts || []).length ? `<span class="ralt">или ещё ${h.alts.length}</span>` : ""}</span><span class="rout">${h.out ? chip(h.out) : ""}</span></button>`; }).join("")}</div></div>`;
+        <span class="rin">${chip(h.inn)}${(h.alts || []).length ? `<span class="ralt" title="${esc(h.alts.map(devName).join(", "))}">или ${esc(h.alts.map(k => nameOf(k.split(":")[0])).join(", "))}</span>` : ""}</span><span class="rout">${h.out ? chip(h.out) : ""}</span></button>`; }).join("")}</div></div>`;
   const strip = boss ? reel : stripDays;
   const when = h => h.sug < h.at ? `Бочонин на работе до ${dayOf(h.sug) !== dayOf(h.at) ? esc(dm(h.sug)) + ", " : ""}${hm(h.sug)}: можно заранее` : h.offB ? "Бочонин не на смене: договориться заранее" : "в момент пересменки";
   let body;
@@ -788,9 +789,7 @@ function renderSheet() {
         <div class="tl2"><div class="tlh"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="tlb">${rows}<div class="tlms">${marks}</div></div>
         <div class="small muted tlleg"><i class="pl work">${ICON.office}</i> офис <i class="pl home">${ICON.home}</i> дом <i class="pl night">${ICON.night}</i> ночь <span class="tlm sel lg"></span> передача</div></div>
         ${pr.map(g => `<div class="warn">${hm(g.a)}–${hm(g.b)}: ${g.gap ? "никого нет на смене" : `доступ только у ${g.acc.length} из ${g.on.length}`}</div>`).join("")}
-        <div class="mkhd"><b>${hm(h.at)}</b><span class="small muted">${when(h)}</span></div>
-        <div class="mkt"><div class="mkh in">↑ Привязать${cands.length > 1 ? " одного из них" : ""}</div><div class="picks2 in">${cands.map((k, i) => ch(k, cands.length > 1 && i === 0)).join("")}</div>
-        ${h.out ? `<div class="mkh out">↓ Отвязать</div><div class="picks2 out">${ch(h.out)}</div>` : ""}</div>`; }
+        ${h.out ? `<details class="unl"><summary>Кого отвязать в ${hm(h.at)}?</summary><div class="picks2 out">${ch(h.out)}</div><div class="small muted">${when(h)}</div></details>` : ""}`; }
   } else {
     const nx = AH.find(h => h.at > now - 2 * H && isMe(h)), has = sl.some(k => k && k.startsWith(me + ":"));
     body = `<div class="wme">${has ? `<div class="ok">Сейчас WhatsApp у тебя подключён.</div>` : ""}
