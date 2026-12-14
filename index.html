@@ -105,6 +105,8 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .tn{display:flex;align-items:center;gap:7px}
 .st{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:middle;margin:0 4px 0 8px}.tn .st{margin:0}
 .st-on{background:#22a45d;box-shadow:0 0 0 3px #22a45d33}.st-off{background:var(--red)}.st-later{background:#f2b01e}
+.drop{margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--mut);font-size:14px;cursor:pointer;transition:background .15s,border-color .15s}.drop:hover,.drop.over{border-color:var(--blue);background:var(--sky);color:var(--ink)}
+.crop{margin-top:12px;display:grid;justify-items:center;gap:8px}.crop canvas{border-radius:50%;cursor:grab;touch-action:none;box-shadow:0 0 0 4px var(--sky),0 0 0 5px var(--line);background:var(--off)}.crop canvas:active{cursor:grabbing}.crop input[type=range]{width:220px;accent-color:var(--blue)}
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.yr{display:flex;align-items:center;gap:8px;font-size:18px}
 .vgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}@media(max-width:860px){.vgrid{grid-template-columns:1fr}.vgrid>.vcard{order:-1}}
 .vcard{background:var(--sky);border-radius:18px;padding:16px}.vcard h3{margin:0 0 10px}
@@ -409,6 +411,7 @@ function render() {
   const r = route();
   document.querySelectorAll("#nav a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + r));
   $("#view").innerHTML = ({ home: vHome, team: vTeam, vac: vVac })[r]();
+  if (crop && $("#crc")) drawCrop();
   const sc = $("#tmwrap"), td = sc && sc.querySelector("thead .td"); if (td) sc.scrollLeft = Math.max(0, td.offsetLeft - 140);
   $("#foot").innerHTML = `${P().M.approved ? "График утверждён " + esc(P().M.approved) + "." : "График ещё не утверждён" + (P().M.drafted ? ", составлен " + esc(P().M.drafted) : "") + "."} Время по часам вашего устройства. ${dbOk ? "Аватарки, комментарии, отпуска и отметки общие для всей команды." : "Аватарки, отпуска и отметки сейчас сохраняются только в этом браузере."}`;
   renderWA(); if (sheetOpen) (sheetMode === "day" ? renderDay() : renderSheet());
@@ -509,10 +512,36 @@ function avEditor() {
     <div class="pal">${PAL.map(c => `<button data-pc="${c}" style="background:${c}" aria-pressed="${c === a.c}" aria-label="Цвет ${c}"></button>`).join("")}</div>
     <label class="small muted" style="display:block;margin-bottom:8px">Имя: <input type="text" id="avn" maxlength="40" value="${esc(person(pid).name)}" style="width:min(260px,100%)"></label>
     <label class="small muted">Буква: <input type="text" id="avl" maxlength="2" value="${esc(a.l)}" style="width:80px"></label>
+    ${crop ? `<div class="crop"><canvas id="crc" width="${CS * 2}" height="${CS * 2}" style="width:${CS}px;height:${CS}px" aria-label="Фото: колесо мыши приближает, перетаскивание двигает"></canvas>
+      <input type="range" id="crz" min="1" max="6" step="0.01" value="${crop.z}" aria-label="Масштаб">
+      <div class="small muted">Колесо мыши приближает, перетаскивание двигает фото.</div>
+      <div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="crok">Сохранить фото</button><button class="btn ghost" id="crno">Отмена</button></div></div>`
+    : `<div class="drop" id="avdrop">Перетащи фото сюда или нажми <b>Ctrl+V</b>, чтобы вставить из буфера</div>`}
     <div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn ghost" id="avphoto">${a.img ? "Другое фото" : "Фото"}</button>${a.img ? `<button class="btn ghost" id="avnophoto">Убрать фото</button>` : ""}${!mine && hasO ? `<button class="btn ghost" id="avreset">Вернуть его аватарку</button>` : ""}<button class="btn" id="avdone">Готово</button></div></div>`;
 }
 
-/* ---------- Отпуска ---------- */
+/* ---------- Фото аватарки: кадрирование ---------- */
+const CS = 220; let crop = null;
+function startCrop(file) { if (!file || !/^image\//.test(file.type) || !avEdit) return; const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => { URL.revokeObjectURL(u); crop = { img, z: 1, x: 0, y: 0 }; render(); $("#aved")?.scrollIntoView({ block: "nearest" }); }; img.src = u; }
+const crS = () => CS / Math.min(crop.img.width, crop.img.height) * crop.z;
+function crClamp() { const s = crS(), mx = Math.max(0, (crop.img.width * s - CS) / 2), my = Math.max(0, (crop.img.height * s - CS) / 2); crop.x = Math.max(-mx, Math.min(mx, crop.x)); crop.y = Math.max(-my, Math.min(my, crop.y)); }
+function crDraw(ctx, size, round) { const k = size / CS, s = crS() * k, w = crop.img.width * s, h = crop.img.height * s;
+  ctx.clearRect(0, 0, size, size); ctx.save(); if (round) { ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2); ctx.clip(); }
+  ctx.drawImage(crop.img, size / 2 - w / 2 + crop.x * k, size / 2 - h / 2 + crop.y * k, w, h); ctx.restore(); }
+function drawCrop() { const c = $("#crc"); if (!c) return; crClamp(); crDraw(c.getContext("2d"), c.width, false); const z = $("#crz"); if (z) z.value = crop.z; }
+function crZoom(nz, px = 0, py = 0) { nz = Math.max(1, Math.min(6, nz)); const r = nz / crop.z; crop.x = px - (px - crop.x) * r; crop.y = py - (py - crop.y) * r; crop.z = nz; drawCrop(); }
+document.addEventListener("wheel", e => { if (!crop || e.target.id !== "crc") return; e.preventDefault(); const b = e.target.getBoundingClientRect();
+  crZoom(crop.z * Math.exp(-e.deltaY * 0.0015), e.clientX - b.left - CS / 2, e.clientY - b.top - CS / 2); }, { passive: false });
+let crDrag = null;
+document.addEventListener("pointerdown", e => { if (crop && e.target.id === "crc") { e.target.setPointerCapture(e.pointerId); crDrag = { x: e.clientX, y: e.clientY, ox: crop.x, oy: crop.y }; } });
+document.addEventListener("pointermove", e => { if (crDrag && crop) { crop.x = crDrag.ox + e.clientX - crDrag.x; crop.y = crDrag.oy + e.clientY - crDrag.y; drawCrop(); } });
+document.addEventListener("pointerup", () => { crDrag = null; });
+document.addEventListener("dragover", e => { if (avEdit && route() === "team" && [...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); $("#avdrop")?.classList.add("over"); } });
+document.addEventListener("dragleave", e => { if (e.target.id === "avdrop") e.target.classList.remove("over"); });
+document.addEventListener("drop", e => { if (!avEdit || route() !== "team") return; const f = [...(e.dataTransfer?.files || [])].find(f => /^image\//.test(f.type)); if (f) { e.preventDefault(); startCrop(f); } });
+document.addEventListener("paste", e => { if (!avEdit || route() !== "team" || sheetOpen) return; const it = [...(e.clipboardData?.items || [])].find(i => /^image\//.test(i.type)); if (it) { e.preventDefault(); startCrop(it.getAsFile()); } });
+
 /* ---------- Отпуска ---------- */
 const MONF = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const DAY = 864e5, surname = pid => { const f = person(pid).name.split(" ")[0]; return allPeople().some(p => p.id !== pid && person(p.id).name.split(" ")[0] === f) ? person(pid).short : f; };
@@ -677,13 +706,16 @@ function resetAv(pid) { delete ovr[pid]; ls.set("ovr", ovr); if (uid) del(ovPath
 
 document.addEventListener("click", e => {
   const t = e.target;
-  const a = t.closest("[data-av]"); if (a) { if (route() !== "team") location.hash = "team"; avEdit = a.dataset.av; render(); $("#aved")?.scrollIntoView({ block: "nearest" }); return; }
+  const a = t.closest("[data-av]"); if (a) { if (route() !== "team") location.hash = "team"; avEdit = a.dataset.av; crop = null; render(); $("#aved")?.scrollIntoView({ block: "nearest" }); return; }
   const pc = t.closest("[data-pc]"); if (pc) { editAv(avEdit, { c: pc.dataset.pc }); render(); return; }
   if (t.id === "avphoto") { const f = $("#avfile"); f.value = ""; f.click(); return; }
   if (t.id === "avnophoto") { editAv(avEdit, { img: "" }); render(); return; }
   if (t.id === "avreset") { resetAv(avEdit); headerInit(); render(); return; }
   const mb = t.closest("[data-mon]"); if (mb) { const i = keys.indexOf(mk) + +mb.dataset.mon; if (keys[i]) { mk = keys[i]; selDay = null; headerInit(); render(); } return; }
-  if (t.id === "avdone") { avEdit = null; headerInit(); render(); return; }
+  if (t.id === "crok" && crop) { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 256, 256); crDraw(x, 256, false); editAv(avEdit, { img: c.toDataURL("image/jpeg", 0.85) }); crop = null; render(); return; }
+  if (t.id === "crno") { crop = null; render(); return; }
+  if (t.id === "avdrop") { const f = $("#avfile"); f.value = ""; f.click(); return; }
+  if (t.id === "avdone") { avEdit = null; crop = null; headerInit(); render(); return; }
   if (t.closest("#watog")) { waMin = !waMin; ls.set("waMin", waMin); renderWA(); tick(); return; }
   if (t.id === "waopen") { openSheet(true, "wa"); return; }
   if (t.id === "ovclose" || t.id === "ov") { openSheet(false); return; }
@@ -705,6 +737,7 @@ document.addEventListener("click", e => {
   const vd = t.closest("[data-vdel]"); if (vd) { const id = vd.dataset.vdel; delete vacs[id]; ls.set("vacs", vacs); del("vacations/" + id); render(); }
 });
 document.addEventListener("input", e => {
+  if (e.target.id === "crz" && crop) { crZoom(+e.target.value); return; }
   if (e.target.id === "avn") { const n = e.target.value.trim().slice(0, 40), base = (P().byId[avEdit] || {}).name || ""; editAv(avEdit, { n: n && n !== base ? n : "", l: (n || base || "?").slice(0, 1).toUpperCase() }); const li = $("#avl"); if (li) li.value = avOf(avEdit).l; return; }
   if (e.target.id === "avl") { const l = e.target.value.trim().slice(0, 2).toUpperCase(); if (l) editAv(avEdit, { l }); }
 });
@@ -715,9 +748,7 @@ document.addEventListener("change", e => {
     if (k === "days") c.days = Math.max(0, Math.min(365, Math.round(+val || 0))); else c.allow = /^\d{4}-\d\d-\d\d$/.test(val) ? val : "";
     vcfg[pid] = { days: c.days, allow: c.allow }; ls.set("vcfg", vcfg); put("vacations/cfg_" + pid, { id: "cfg_" + pid, pid, cfg: true, days: c.days, allow: c.allow }); e.target.blur(); render(); return; }
   const t = e.target;
-  if (t.id === "avfile") { const f = t.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
-    img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const m = Math.min(img.width, img.height); c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128); URL.revokeObjectURL(u); editAv(avEdit, { img: c.toDataURL("image/jpeg", 0.82) }); render(); };
-    img.src = u; return; }
+  if (t.id === "avfile") { startCrop(t.files[0]); return; }
   if (t.id === "cfile") { const f = t.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
     img.onload = () => { const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); draftImg = c.toDataURL("image/jpeg", 0.72); const tx = $("#ctext")?.value || ""; renderDay(); $("#ctext").value = tx; };
     img.src = u; return; }
@@ -735,7 +766,7 @@ document.addEventListener("submit", e => {
   vacs[v.id] = v; ls.set("vacs", vacs); put("vacations/" + v.id, v); render();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) openSheet(false); if (sheetOpen && sheetMode === "day" && !e.target.matches("textarea,input") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { openDayN = Math.min(P().nd, Math.max(1, openDayN + (e.key === "ArrowRight" ? 1 : -1))); renderDay(); } });
-addEventListener("hashchange", () => { avEdit = null; render(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { avEdit = null; crop = null; render(); scrollTo(0, 0); });
 
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
 const setTheme = t => { if (t === "dark") document.documentElement.dataset.t = "dark"; else delete document.documentElement.dataset.t; ls.set("theme", t); const b = $("#theme"); b.innerHTML = t === "dark" ? SUN : MOON; b.setAttribute("aria-label", t === "dark" ? "Светлая тема" : "Тёмная тема"); b.title = b.getAttribute("aria-label"); };
