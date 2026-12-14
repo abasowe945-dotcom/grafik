@@ -279,7 +279,7 @@ const MONTHS = {
 </script>
 <script>
 {
-const CONFIG = { phoneOwner: "bochonin", slots: 2, defaultMe: "parnikov", pay: { 7: "Аванс", 22: "Зарплата" } };
+const CONFIG = { phoneOwner: "bochonin", slots: 2, pin: "semenov_m", phoneAcc: false, defaultMe: "parnikov", pay: { 7: "Аванс", 22: "Зарплата" } };
 // s/e = начало и конец (часы), h = оплачиваемые часы
 const SH = {
   "Я8":  { s: 9,  e: 18, h: 8,  lb: "Офис",     per: "day" },
@@ -347,7 +347,18 @@ function build(mk, init) {
   const nextStart = (k, i) => { for (let j = i + 1; j < segs.length; j++) if (segs[j].need.includes(k)) return segs[j].a; return Infinity; };
   const contEnd = (k, i) => { let j = i; while (j < segs.length && segs[j].need.includes(k)) j++; return segs[j - 1].b; };
   const B = iv.filter(v => v.p === CONFIG.phoneOwner);
-  segs.forEach((g, i) => {
+  const pinDev = CONFIG.pin && byId[CONFIG.pin] ? CONFIG.pin + ":home" : null;
+  const prio = k => { const p = k.split(":")[0], i = LEVELS.findIndex(l => l.includes(p)); return i < 0 ? 2 : i; };
+  if (pinDev) { if (slots[1] === pinDev) { slots[1] = slots[0]; } slots[0] = pinDev; }
+  if (pinDev) segs.forEach((g, i) => {
+    const cand = g.need.filter(k => k !== pinDev && !(CONFIG.phoneAcc && k.startsWith(CONFIG.phoneOwner + ":"))).sort((x, z) => prio(x) - prio(z) || contEnd(z, i) - contEnd(x, i)), hold = slots[1];
+    if (cand.length) { const top = cand.filter(k => prio(k) === prio(cand[0]));
+      if (!top.includes(hold)) { const lo = hold ? (last[hold] ?? t0) : t0; let sug = -1; B.forEach(v => { if (v.e >= lo && v.s <= g.a) sug = Math.max(sug, Math.min(v.e, g.a)); });
+        hand.push({ id: mk + "_" + g.a + "_1", at: g.a, slot: 1, out: hold, inn: top[0], alts: top.slice(1), sug: sug < 0 ? g.a : sug, offB: sug < 0, first: i === 0 }); slots[1] = top[0]; } }
+    g.slots = [...slots]; g.need.forEach(k => last[k] = g.b);
+    g.acc = g.on.filter(v => slots.includes(v.dev) || (CONFIG.phoneAcc && v.p === CONFIG.phoneOwner)).map(v => v.p); g.lack = Math.min(2, g.on.length) - g.acc.length;
+  });
+  else segs.forEach((g, i) => {
     const cap = Math.min(slots.length, g.need.length);
     let have = g.need.filter(k => slots.includes(k)).length;
     const miss = g.need.filter(k => !slots.includes(k)).sort((x, z) => contEnd(z, i) - contEnd(x, i));
@@ -489,7 +500,7 @@ function renderDay() {
     ${groups.map(([g, n]) => { const a = all.filter(v => SH[v.c].per === g); return a.length ? `<h3>${n}</h3><div class="per">${a.map(prow).join("")}</div>` : ""; }).join("") || `<p class="muted">В этот день смен нет.</p>`}
     ${rest ? `<h3>Не работают</h3><div>${rest}</div>` : ""}
     ${(() => { const VL = vacList(), a = VL.filter(v => v.from === t).map(v => `<div class="small">${esc(person(v.pid).name)} уходит в отпуск до ${esc(dm(v.to))} включительно</div>`), b = VL.filter(v => v.to + 864e5 === t).map(v => `<div class="small">${esc(person(v.pid).name)} выходит из отпуска</div>`); return a.length || b.length ? `<h3>Отпуска</h3>${a.join("")}${b.join("")}` : ""; })()}
-    ${hs.length ? `<h3>WhatsApp</h3>${hs.map(h => `<div class="small">${hm(h.at)}: ${h.out ? `<span class="out">−</span> ${esc(devName(h.out))}, ` : ""}<span class="in">+</span> ${esc(devName(h.inn))}${done[h.id] ? " · сделано" : ""}</div>`).join("")}` : ""}
+    ${hs.length ? `<h3>WhatsApp</h3>${hs.map(h => `<div class="small">${hm(h.at)}: ${h.out ? `<span class="out">−</span> ${esc(devName(h.out))}, ` : ""}<span class="in">+</span> ${esc(devName(h.inn))}${(h.alts || []).length ? " или " + esc(h.alts.map(devName).join(" или ")) : ""}${done[h.id] ? " · сделано" : ""}</div>`).join("")}` : ""}
     <h3>Комментарии</h3>
     ${posts.map(c => `<div class="post">${avS(c.pid)}<div><div class="meta"><b style="color:var(--ink)">${esc(person(c.pid).name)}</b><span>${esc(dm(Date.parse(c.at)))}, ${hm(Date.parse(c.at))}</span>${c.pid === me ? `<button data-cdel="${esc(c.id)}">удалить</button>` : ""}</div>${c.text ? `<div class="tx">${esc(c.text)}</div>` : ""}${okImg(c.img) ? `<img alt="Фото" src="${esc(c.img)}">` : ""}</div></div>`).join("") || `<p class="muted small">Пока пусто.</p>`}
     <form class="wall" id="cform"><textarea id="ctext" placeholder="Комментарий к дню: замена, заявка, заметка…" aria-label="Комментарий"></textarea>
@@ -679,13 +690,13 @@ function renderWA() {
   w.innerHTML = `<button class="hd" id="watog" aria-expanded="${!waMin}"><span class="dot"></span><b>WhatsApp</b>${waMin && nx ? `<span class="small">${esc(dm(nx.at))}, ${hm(nx.at)}</span>` : ""}<span aria-hidden="true">${waMin ? "▴" : "▾"}</span></button>
   <div class="bd"><div class="muted small">Сейчас: ${esc(sl.map(devName).join(", "))}</div>
     ${nx ? `<div class="row"><span>Следующая: <b>${esc(dm(nx.at))}, ${wd(nx.at)}, ${hm(nx.at)}</b></span><span class="cd" data-cd="${nx.at}" data-s="1"></span></div>
-    <div>${nx.out ? `<span class="out">−</span> ${esc(devName(nx.out))} ` : ""}<span class="in">+</span> ${esc(devName(nx.inn))}</div>` : `<div class="muted">Передач больше нет</div>`}
+    <div>${nx.out ? `<span class="out">−</span> ${esc(devName(nx.out))} ` : ""}<span class="in">+</span> ${esc(devName(nx.inn))}${(nx.alts || []).length ? " или " + esc(nx.alts.map(devName).join(" или ")) : ""}</div>` : `<div class="muted">Передач больше нет</div>`}
     <button class="btn ghost" id="waopen">Все привязки</button></div>`;
 }
 function hoRow(h) {
   const isDone = !!done[h.id], early = h.sug < h.at;
   return `<div class="ho${isDone ? " done" : ""}"><div class="t">${esc(dm(h.at))}, ${wd(h.at)}<br>${hm(h.at)}</div>
-    <div>${h.out ? `<div><span class="out">Отвязать:</span> ${esc(devName(h.out))}</div>` : ""}<div><span class="in">Привязать:</span> ${esc(devName(h.inn))}</div>
+    <div>${h.out ? `<div><span class="out">Отвязать:</span> ${esc(devName(h.out))}</div>` : ""}<div><span class="in">Привязать:</span> ${esc(devName(h.inn))}${(h.alts || []).length ? " или " + esc(h.alts.map(devName).join(" или ")) : ""}</div>
     <div class="small muted">${early ? `Бочонин на работе до ${new Date(h.sug).getDate() !== new Date(h.at).getDate() ? esc(dm(h.sug)) + ", " : ""}${hm(h.sug)}: можно заранее` : h.offB ? "Бочонин не на смене: договориться заранее" : "в момент пересменки"}</div></div>
     <label class="chk"><input type="checkbox" data-done="${esc(h.id)}"${isDone ? " checked" : ""}> Сделано</label></div>`;
 }
@@ -693,7 +704,7 @@ function renderSheet() {
   const d = P(), now = Date.now(), inMonth = now >= d.t0 && now < d.t1, sl = slotsAt(curD(), now);
   if (selDay == null) selDay = inMonth ? new Date(now).getDate() : 1;
   const probs = {}; d.segs.forEach(g => { if (g.lack > 0 || g.gap) { const k = new Date(g.a).getDate(); (probs[k] = probs[k] || []).push(g); } });
-  const mine = d.hand.filter(h => h.at > now - 2 * H && ((h.inn || "").startsWith(me + ":") || (h.out || "").startsWith(me + ":")));
+  const mine = d.hand.filter(h => h.at > now - 2 * H && ((h.inn || "").startsWith(me + ":") || (h.alts || []).some(a => a.startsWith(me + ":")) || (h.out || "").startsWith(me + ":")));
   const up = d.hand.filter(h => h.at > now - 2 * H);
   let body = "";
   if (sheetTab === "mine") body = mine.length ? mine.map(hoRow).join("") : `<p class="muted">С твоими устройствами передач в этом месяце больше нет.</p>`;
@@ -717,7 +728,7 @@ function renderSheet() {
     <div class="seg">${[["mine","Мои"],["day","По дням"],["all","Все"]].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${sheetTab === k}">${t}</button>`).join("")}</div>
     ${body}
     ${nWarn ? `<p class="small muted">Предупреждений в месяце: ${nWarn}, они отмечены красной рамкой во вкладке «По дням».</p>` : ""}
-    <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Устройство остаётся привязанным, пока место не понадобится; отвязывается то, что снова понадобится позже всех.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li></ul></details>`;
+    <details><summary>Как считается</summary><ul><li>У техподдержки 2 места из 4, привязывает Бочонин со своего телефона.</li><li>Я8ч в будни с рабочего ноутбука, остальные смены из дома с ПК.</li><li>Место 1 закреплено за Семеновым М.Н. (Дом): он работает почти каждый будний вечер, его не отвязывают.</li><li>Место 2 по старшинству: Бочонин, потом Семенов И.Н., потом Парников, Авелов, Шадрин. Если на смене несколько человек одного уровня, показано «кто-то из них».</li><li>Пока место занято тем, кто ещё на смене и не ниже по старшинству, его не трогают.</li><li>Если Бочонин не на смене, можно войти в WhatsApp Web по номеру телефона и продиктовать ему 8-значный код.</li></ul></details>`;
   const dp = $("#dpick"), sb = dp && dp.querySelector('[aria-pressed="true"]'); if (sb) dp.scrollLeft = sb.offsetLeft - dp.clientWidth / 2;
 }
 function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; if (ccrop) { URL.revokeObjectURL(ccrop.url); ccrop = null; } } }
