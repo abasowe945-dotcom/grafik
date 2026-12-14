@@ -227,6 +227,8 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .pick2{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--panel) 75%,transparent);min-width:200px;flex:1}.pick2 .pl{width:30px;height:30px;border-radius:8px}.pick2 .pl svg{width:18px;height:18px}.pick2 b{font-size:16px}.pick2 .pk{margin-left:auto}
 @media(max-width:560px){.reel .rc{flex-basis:88px}.rch{white-space:normal;font-size:12px;line-height:1.1}.rch b{text-overflow:clip}.tln{font-size:12px}.tlh,.tlr{grid-template-columns:72px 1fr}.tlh{padding-left:72px}.tlms{left:72px}.tlt i span{display:none}.pick2{min-width:0}}
 .unl{margin-top:10px;background:var(--sky);border-radius:14px;padding:10px 14px}.unl summary{cursor:pointer;font-weight:600;color:var(--c-offd)}.unl[open] summary{margin-bottom:8px}.unl .picks2{margin-bottom:6px}
+.bin{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:center;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;color:var(--ink)}.bin b{font-weight:600;white-space:normal;line-height:1.1;overflow-wrap:anywhere}.bin em{grid-column:2;font-style:normal;font-size:10px;color:var(--mut);font-weight:500}
+@media(max-width:560px){.bin{grid-template-columns:auto}.bin b{display:none}.bin em{grid-column:1}}.bin .pl{width:14px;height:14px;border-radius:4px}.bin .pl svg{width:9px;height:9px}.bin:first-of-type{margin-top:auto}
 .ho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ho .t{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
 @media(max-width:560px){.ho{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.ho .t{grid-column:1/-1}}
@@ -757,10 +759,9 @@ function renderSheet() {
   const hOn = t => AH.filter(h => dayOf(h.at) === t);
   const probsOn = t => AS.filter(g => (g.lack > 0 || g.gap) && dayOf(g.a) === t);
   const avA = (k, dir, dim) => { const p = k.split(":")[0], a = avOf(p); return `<span class="wa-av${dim ? " dim" : ""}" style="background:${esc(a.c)}" title="${esc(devName(k))}">${avIn(a)}<i class="ar ${dir}">${dir === "up" ? "↑" : "↓"}</i></span>`; };
-  const cell = t => { const hs = hOn(t), w = new Date(t), cls = ["wd7", isWe(t) ? "we" : "", t === t0 ? "today" : "", t < t0 ? "past" : "", probsOn(t).length ? "warnd" : ""];
+  const cell = t => { const hs = hOn(t), w = new Date(t), cls = ["wd7", isWe(t) ? "we" : "", t === t0 ? "today" : "", t < t0 ? "past" : "", probsOn(t).some(g => g.gap || g.b - g.a > H) ? "warnd" : ""];
     let inner = "";
-    if (boss) { const ins = hs.flatMap(h => [avA(h.inn, "up"), ...(h.alts || []).map(a => avA(a, "up", 1))]), outs = hs.filter(h => h.out).map(h => avA(h.out, "dn"));
-      inner = `${ins.length ? `<span class="wgo">${ins.join("")}</span>` : ""}${outs.length ? `<span class="wout">${outs.join("")}</span>` : ""}`; }
+    if (boss) { inner = hs.slice(0, 3).map(h => { const [p, dv] = h.inn.split(":"); return `<span class="bin"><i class="pl ${dv}">${dv === "work" ? ICON.office : ICON.home}</i><b>${esc(nameOf(p))}</b><em>${hm(h.at)}</em></span>`; }).join("") + (hs.length > 3 ? `<span class="small muted">ещё ${hs.length - 3}</span>` : ""); }
     else { const mh = hs.filter(isMe); if (mh.length) { cls.push("mine"); inner = `<span class="tin">↑ ${mh.map(h => hm(h.at)).join(", ")}</span>${mh.some(h => !h.inn.startsWith(me + ":")) ? `<span class="small">или ты, или ${esc(nameOf(mh[0].inn.split(":")[0]))}</span>` : ""}`; } }
     return `<button class="${cls.filter(Boolean).join(" ")}" data-wd="${t}" aria-pressed="${t === waSel}"><span class="dn">${w.getDate()}</span><span class="wdn">${WD[w.getDay()]}${w.getDate() === 1 ? " · " + MON[w.getMonth()] : ""}</span>${inner}</button>`; };
   const stripDays = `<div class="wnav"><button class="xb" data-woff="-1" aria-label="Неделя назад">‹</button><span class="wmon" id="wmon"></span><button class="btn ghost sm" data-woff="0">Сегодня</button><button class="xb" data-woff="1" aria-label="Неделя вперёд">›</button></div><div class="wstrip" id="wstrip">${days.map(cell).join("")}</div>`;
@@ -773,23 +774,22 @@ function renderSheet() {
       return `<button class="rc${h.id === waSelH ? " sel" : ""}${h.at < now - 2 * H ? " past" : ""}${nd ? " nd" : ""}" data-hid="${esc(h.id)}" data-wd="${dayOf(h.at)}" data-t="${dayOf(h.at)}">
         <span class="rd">${nd ? `${new Date(h.at).getDate()} ${MON[new Date(h.at).getMonth()]}, ${WD[new Date(h.at).getDay()]}` : "&nbsp;"}</span><span class="rt">${hm(h.at)}</span>
         <span class="rin">${chip(h.inn)}${(h.alts || []).length ? `<span class="ralt" title="${esc(h.alts.map(devName).join(", "))}">или ${esc(h.alts.map(k => nameOf(k.split(":")[0])).join(", "))}</span>` : ""}</span><span class="rout">${h.out ? chip(h.out) : ""}</span></button>`; }).join("")}</div></div>`;
-  const strip = boss ? reel : stripDays;
+  const strip = stripDays;
   const when = h => h.sug < h.at ? `Бочонин на работе до ${dayOf(h.sug) !== dayOf(h.at) ? esc(dm(h.sug)) + ", " : ""}${hm(h.sug)}: можно заранее` : h.offB ? "Бочонин не на смене: договориться заранее" : "в момент пересменки";
   let body;
   if (boss) {
-    const h = HL.find(x => x.id === waSelH);
-    if (!h) body = `<p class="muted">Привязок в эти дни нет.</p>`;
-    else { const ds = dayOf(h.at), de = addD(ds, 1), pr = probsOn(ds), cands = [h.inn, ...(h.alts || [])], dh = AH.filter(x => x.at >= ds && x.at < de);
+    const h = { at: waSel };
+    { const ds = waSel, de = addD(ds, 1), pr = probsOn(ds), dh = AH.filter(x => x.at >= ds && x.at < de);
       const ivs = keys.flatMap(k => D[k].iv).filter(v => v.e > ds && v.s < de), ppl = allPeople().map(p => p.id).filter(id => ivs.some(v => v.p === id));
       const X = t => ((Math.max(ds, Math.min(de, t)) - ds) / 864e5 * 100).toFixed(2) + "%";
       const rows = ppl.map(id => `<div class="tlr"><span class="tln">${esc(nameOf(id))}</span><div class="tlt">${ivs.filter(v => v.p === id).map(v => `<i class="k-${v.k}" style="left:${X(v.s)};width:calc(${X(Math.min(v.e, de))} - ${X(v.s)})" title="${esc((v.k === "office" ? "офис" : v.k === "night" ? "ночь, дом" : "дом") + " " + hm(v.s) + "–" + hm(v.e))}">${v.k === "office" ? ICON.office : v.k === "night" ? ICON.night : ICON.home}<span>${hh(new Date(Math.max(v.s, ds)).getHours())}–${Math.min(v.e, de) === de ? "24" : hh(new Date(Math.min(v.e, de)).getHours())}</span></i>`).join("")}</div></div>`).join("");
-      const marks = dh.map(x => `<span class="tlm${x.id === h.id ? " sel" : ""}" style="left:${X(x.at)}"></span>`).join("");
+      const marks = dh.map(x => `<span class="tlm sel" style="left:${X(x.at)}"></span>`).join("");
       const ch = (k, top) => { const [p, dv] = k.split(":"); return `<div class="pick2"><i class="pl ${dv}">${dv === "work" ? ICON.office : ICON.home}</i><div><b>${esc(person(p).short)}</b><div class="small muted">${dv === "work" ? "из офиса, рабочий ноутбук" : "из дома, ПК"}</div></div>${top ? `<span class="pk">по старшинству</span>` : ""}</div>`; };
       body = `<div class="mkhd"><b>${esc(dm(h.at))}, ${wd(h.at)}</b><span class="small muted">кто и откуда работает</span></div>
         <div class="tl2"><div class="tlh"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="tlb">${rows}<div class="tlms">${marks}</div></div>
         <div class="small muted tlleg"><i class="pl work">${ICON.office}</i> офис <i class="pl home">${ICON.home}</i> дом <i class="pl night">${ICON.night}</i> ночь <span class="tlm sel lg"></span> передача</div></div>
         ${pr.map(g => `<div class="warn">${hm(g.a)}–${hm(g.b)}: ${g.gap ? "никого нет на смене" : `доступ только у ${g.acc.length} из ${g.on.length}`}</div>`).join("")}
-        ${h.out ? `<details class="unl"><summary>Кого отвязать в ${hm(h.at)}?</summary><div class="picks2 out">${ch(h.out)}</div><div class="small muted">${when(h)}</div></details>` : ""}`; }
+        ${dh.some(x => x.out) ? `<details class="unl"><summary>Кого отвязать?</summary>${dh.filter(x => x.out).map(x => `<div class="small"><b>${hm(x.at)}</b> · ${when(x)}</div><div class="picks2 out">${ch(x.out)}</div>`).join("")}</details>` : ""}`; }
   } else {
     const nx = AH.find(h => h.at > now - 2 * H && isMe(h)), has = sl.some(k => k && k.startsWith(me + ":"));
     body = `<div class="wme">${has ? `<div class="ok">Сейчас WhatsApp у тебя подключён.</div>` : ""}
