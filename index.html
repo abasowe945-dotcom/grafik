@@ -71,7 +71,10 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .cd-d .who i{display:flex;flex-direction:column;align-items:center;gap:1px;font-style:normal}
 .cd-d .who span{width:18px;height:18px;border-radius:50%;color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center}
 .cd-d .who svg{width:13px;height:13px;opacity:.6;display:block}
-.cd-d .cm{position:absolute;bottom:9px;right:9px;background:var(--blue);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:0 6px;line-height:18px}
+.cd-d .cm{position:absolute;bottom:7px;right:8px;color:var(--mut);opacity:.6;line-height:0}.cd-d .cm svg{width:10px;height:10px}
+.cd-d .ev{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--panel) 75%,transparent);border-left:3px solid var(--blue);border-radius:4px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;align-self:flex-start}
+.cd-d.k-night .ev{color:var(--ink)}
+.evbox{display:flex;gap:8px;margin:4px 0 6px}.evbox input{flex:1;min-width:0}.linkb{border:0;background:none;color:var(--blued);font:inherit;padding:0;cursor:pointer;text-decoration:underline}.evby{font-size:12px;color:var(--mut);margin-bottom:6px}
 .cd-d.past{opacity:.5}
 .cd-d.today{box-shadow:0 0 0 3px var(--blue),0 6px 18px color-mix(in srgb,var(--blue) 35%,transparent);z-index:1}
 .cd-d.today .dd{background:var(--blue);color:#fff;border-radius:99px;min-width:28px;height:28px;padding:0 8px;display:inline-grid;place-items:center;margin:-4px 0 -4px -4px}
@@ -83,7 +86,7 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .k-office{background:var(--t-office);color:var(--c-office)}.k-home{background:var(--t-home);color:var(--c-home)}.k-night{background:var(--t-night);color:var(--c-night)}.k-vac{background:var(--t-vac);color:var(--c-vac)}
 .cd-d.k-office .dn,.cd-d.k-home .dn,.cd-d.k-vac .dn{color:var(--ink)}.cd-d.k-night .dn{color:#fff}
 .cd-d.we.k-office .dn,.cd-d.we.k-home .dn,.cd-d.we.k-vac .dn{color:var(--red)}.cd-d.we.k-night .dn{color:#ff9a9d}
-@media(max-width:640px){.cal{gap:4px}.cd-d{min-height:70px;padding:6px;border-radius:10px}.cd-d .dn{font-size:15px}.cd-d .tm,.cd-d .who{display:none}.cd-d .lb{font-size:12px}.cd-d .ci{top:5px;right:5px}.vm{font-size:0;padding:2px;justify-content:center}.vm svg{width:12px;height:12px}.paytag span{display:none}.cd-d.pay .ci{display:none}.paytag{padding:1px 3px}.paytag svg{width:13px;height:13px}.cd-d .lf{display:none}.cd-d .ls{display:inline}.cd-d .ci svg{width:12px;height:12px}.cd-d .cm{bottom:4px;right:4px}}
+@media(max-width:640px){.cal{gap:4px}.cd-d{min-height:70px;padding:6px;border-radius:10px}.cd-d .dn{font-size:15px}.cd-d .tm,.cd-d .who{display:none}.cd-d .lb{font-size:12px}.cd-d .ci{top:5px;right:5px}.cd-d .ev{font-size:9px;padding:1px 2px;border-left:0;border-top:2px solid var(--blue);border-radius:3px;letter-spacing:-.2px;align-self:stretch;text-overflow:clip}.cd-d .cm{bottom:4px;right:4px}.cd-d .cm svg{width:8px;height:8px}.vm{font-size:0;padding:2px;justify-content:center}.vm svg{width:12px;height:12px}.paytag span{display:none}.cd-d.pay .ci{display:none}.paytag{padding:1px 3px}.paytag svg{width:13px;height:13px}.cd-d .lf{display:none}.cd-d .ls{display:inline}.cd-d .ci svg{width:12px;height:12px}.cd-d .cm{bottom:4px;right:4px}}
 .kline{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut);font-size:14px;margin:12px 0}
 .kline b{color:var(--ink)}
 .seg{display:flex;gap:6px;margin:4px 0 8px}
@@ -293,6 +296,7 @@ const ICON = {
   office: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h10v17M14 9h6v12M2 21h20M7.5 8h3M7.5 12h3M7.5 16h3M17 13v.01M17 17v.01"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5h4v5"/></svg>',
   night: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>',
+  cm: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>',
   vac: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 };
 const DEVI = {
@@ -373,7 +377,7 @@ let me = ls.get("me", CONFIG.defaultMe);
 let own = ls.get("own", null), ovr = ls.get("ovr", null), done = ls.get("done", {}), vacs = ls.get("vacs", {}), vcfg = ls.get("vcfg", {}), uid = null;
 if (!own || !ovr) { const old = ls.get("av2", {}), m0 = ls.get("me", CONFIG.defaultMe); own = own || {}; ovr = ovr || {}; Object.entries(old).forEach(([k, v]) => { if (k === m0) own[k] = own[k] || v; else ovr[k] = ovr[k] || v; }); ls.set("own", own); ls.set("ovr", ovr); }
 let dbOk = false, db = null, selDay = null, waMin = ls.get("waMin", innerWidth < 700), sheetTab = "mine", sheetOpen = false, sheetMode = "wa", openDayN = 1, draftImg = null, avEdit = null;
-let cmts = ls.get("cmts", {});
+let cmts = ls.get("cmts", {}), notes = ls.get("notes", {});
 
 const P = () => D[mk];
 const curD = () => { const n = new Date(), k = n.getFullYear() + "-" + pad(n.getMonth() + 1); return D[k] || (k < keys[0] ? D[keys[0]] : D[keys[keys.length - 1]]); };
@@ -451,9 +455,9 @@ function calCell(d, i, now) {
   const lb = k ? `<span class="lb">${esc(s.lb)}</span><span class="tm">${esc(tmS(c, (d.iv.find(x => x.p === me && x.day === i) || {}).sh))}</span>` : vac ? `<span class="lb">Отпуск</span>` : c === "вых" ? `<span class="lb off"><span class="lf">Выходной</span><span class="ls">Вых</span></span>` : `<span class="lb"></span>`;
   const pay = CONFIG.pay[i];
   return `<button class="cd-d${k ? " k-" + k : vac ? " k-vac" : c === "вых" ? " k-offd" : ""}${pay ? " pay" : ""}${isWe(t) ? " we" : ""}${past ? " past" : ""}${isToday ? " today" : ""}" data-open="${i}" aria-label="${i} ${MON[d.m - 1]}, кто на смене">
-    <span class="dn"><span class="dd">${i}</span>${pay ? `<span class="paytag" title="${esc(pay)}">${CASH}<span>${esc(pay)}</span></span>` : ""}</span>${k ? `<span class="ci">${ICON[k]}</span>` : ""}${lb}
+    <span class="dn"><span class="dd">${i}</span>${pay ? `<span class="paytag" title="${esc(pay)}">${CASH}<span>${esc(pay)}</span></span>` : ""}</span>${k ? `<span class="ci">${ICON[k]}</span>` : ""}${lb}${notes[ymd(t)] ? `<span class="ev" title="${esc(notes[ymd(t)].text)}">${esc(notes[ymd(t)].text)}</span>` : ""}
     ${vacM ? `<span class="vms">${vacM}</span>` : ""}<span class="who">${who.map(p => { const a = avOf(p); return `<span style="background:${esc(a.c)}" title="${esc(person(p).name)}">${avIn(a)}</span>`; }).join("")}</span>
-    ${nC ? `<span class="cm" title="Комментарии">${nC}</span>` : ""}</button>`;
+    ${nC ? `<span class="cm" title="Комментариев: ${nC}">${ICON.cm}</span>` : ""}</button>`;
 }
 function vHome() {
   const d = P(), now = Date.now(), lead = (new Date(d.y, d.m - 1, 1).getDay() + 6) % 7;
@@ -477,6 +481,8 @@ function renderDay() {
   const hs = d.hand.filter(h => new Date(h.at).getDate() === i);
   const posts = cmtsOn(key);
   $("#sheet").innerHTML = `<div class="shd"><button class="xb" data-step="-1" aria-label="Предыдущий день"${i <= 1 ? " disabled" : ""}>‹</button><h2${isWe(t) ? ' style="color:var(--red)"' : ""}>${i} ${MON[d.m - 1]}, ${WD[new Date(t).getDay()]}</h2><button class="xb" data-step="1" aria-label="Следующий день"${i >= d.nd ? " disabled" : ""}>›</button><button class="xb" id="ovclose" aria-label="Закрыть">×</button></div>
+    <div class="evbox"><input type="text" id="evin" maxlength="40" placeholder="Событие дня, например: Корпоратив" aria-label="Событие дня, видно всем в календаре" value="${esc(notes[key]?.text || "")}"><button class="btn${notes[key] ? " ghost" : ""}" id="evsave">${notes[key] ? "Изменить" : "Добавить"}</button></div>
+    ${notes[key] ? `<div class="evby">Видно всем в календаре · ${esc(person(notes[key].pid).short)}, ${esc(dm(Date.parse(notes[key].at)))} · <button class="linkb" id="evdel">убрать</button></div>` : `<div class="evby">Коротко, это увидят все прямо в клетке календаря.</div>`}
     ${groups.map(([g, n]) => { const a = all.filter(v => SH[v.c].per === g); return a.length ? `<h3>${n}</h3><div class="per">${a.map(prow).join("")}</div>` : ""; }).join("") || `<p class="muted">В этот день смен нет.</p>`}
     ${rest ? `<h3>Не работают</h3><div>${rest}</div>` : ""}
     ${(() => { const VL = vacList(), a = VL.filter(v => v.from === t).map(v => `<div class="small">${esc(person(v.pid).name)} уходит в отпуск до ${esc(dm(v.to))} включительно</div>`), b = VL.filter(v => v.to + 864e5 === t).map(v => `<div class="small">${esc(person(v.pid).name)} выходит из отпуска</div>`); return a.length || b.length ? `<h3>Отпуска</h3>${a.join("")}${b.join("")}` : ""; })()}
@@ -715,6 +721,9 @@ document.addEventListener("click", e => {
   if (t.id === "avreset") { resetAv(avEdit); headerInit(); render(); return; }
   const mb = t.closest("[data-mon]"); if (mb) { const i = keys.indexOf(mk) + +mb.dataset.mon; if (keys[i]) { mk = keys[i]; selDay = null; headerInit(); render(); } return; }
   if (t.id === "crok" && crop) { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 256, 256); crDraw(x, 256, false); editAv(avEdit, { img: c.toDataURL("image/jpeg", 0.85) }); crop = null; render(); return; }
+  if (t.id === "evsave" || t.id === "evdel") { const key = ymd(dayStart(P(), openDayN)), tx = t.id === "evdel" ? "" : ($("#evin")?.value || "").trim().slice(0, 40);
+    if (tx) { const n = { id: "note_" + key, day: key, pid: me, text: tx, at: new Date().toISOString(), note: true }; notes[key] = n; put("comments/note_" + key, n); } else { delete notes[key]; del("comments/note_" + key); }
+    ls.set("notes", notes); document.activeElement?.blur?.(); renderDay(); render(); return; }
   if (t.id === "crno") { crop = null; render(); return; }
   if (t.id === "avdrop") { const f = $("#avfile"); f.value = ""; f.click(); return; }
   if (t.id === "avdone") { avEdit = null; crop = null; headerInit(); render(); return; }
@@ -767,7 +776,7 @@ document.addEventListener("submit", e => {
   const v = { id: "v" + Date.now(), pid: $("#vp").value, from: f <= to ? f : to, to: f <= to ? to : f, type: $("#vty").value };
   vacs[v.id] = v; ls.set("vacs", vacs); put("vacations/" + v.id, v); render();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) openSheet(false); if (sheetOpen && sheetMode === "day" && !e.target.matches("textarea,input") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { openDayN = Math.min(P().nd, Math.max(1, openDayN + (e.key === "ArrowRight" ? 1 : -1))); renderDay(); } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "evin") { e.preventDefault(); $("#evsave")?.click(); return; } if (e.key === "Escape" && sheetOpen) openSheet(false); if (sheetOpen && sheetMode === "day" && !e.target.matches("textarea,input") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { openDayN = Math.min(P().nd, Math.max(1, openDayN + (e.key === "ArrowRight" ? 1 : -1))); renderDay(); } });
 addEventListener("hashchange", () => { avEdit = null; crop = null; render(); scrollTo(0, 0); });
 
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
@@ -815,8 +824,8 @@ async function fbInit() {
         ovr = nv; ls.set("ovr", ovr); if (!busy()) { headerInit(); render(); } }, () => {});
     }
     db.collection("handoffs").onSnapshot(s => { let ch = 0; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && !!done[v.id] !== !!v.done) { done[v.id] = !!v.done; ch = 1; } }); if (ch) { ls.set("done", done); if (!busy()) render(); } }, () => {});
-    db.collection("comments").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nc = {}; s.docs.forEach(x => { const v = x.data(); if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.day) && typeof v.pid === "string") nc[v.id] = { id: v.id, day: v.day, pid: v.pid, text: typeof v.text === "string" ? v.text : "", img: okImg(v.img) ? v.img : "", at: typeof v.at === "string" ? v.at : "" }; });
-      Object.values(cmts).forEach(c => { if (first && c && c.id && !nc[c.id]) { put("comments/" + c.id, c); nc[c.id] = c; } }); cmts = nc; try { localStorage.setItem("cmts", JSON.stringify(cmts)); } catch (e) {} if (!busy()) render(); }, () => {});
+    db.collection("comments").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nc = {}, nn = {}; s.docs.forEach(x => { const v = x.data(); if (v && v.note && /^\d{4}-\d\d-\d\d$/.test(v.day) && typeof v.text === "string") { if (v.text.trim()) nn[v.day] = { id: v.id, day: v.day, pid: String(v.pid || ""), text: v.text.slice(0, 40), at: String(v.at || ""), note: true }; return; } if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.day) && typeof v.pid === "string") nc[v.id] = { id: v.id, day: v.day, pid: v.pid, text: typeof v.text === "string" ? v.text : "", img: okImg(v.img) ? v.img : "", at: typeof v.at === "string" ? v.at : "" }; });
+      Object.values(cmts).forEach(c => { if (first && c && c.id && !nc[c.id]) { put("comments/" + c.id, c); nc[c.id] = c; } }); cmts = nc; try { localStorage.setItem("cmts", JSON.stringify(cmts)); } catch (e) {} Object.values(notes).forEach(n => { if (first && n && n.day && !nn[n.day]) { put("comments/note_" + n.day, n); nn[n.day] = n; } }); notes = nn; ls.set("notes", notes); if (!busy()) render(); }, () => {});
     db.collection("vacations").onSnapshot(s => { if (s.metadata && s.metadata.fromCache && !s.docs.length) return; const nv = {}, nc = {}; s.docs.forEach(x => { const v = x.data(); if (v && v.cfg && typeof v.pid === "string") { nc[v.pid] = { days: Number.isFinite(+v.days) ? Math.max(0, Math.min(365, Math.round(+v.days))) : vDefDays, allow: /^\d{4}-\d\d-\d\d$/.test(v.allow || "") ? v.allow : "" }; return; } if (v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.from) && /^\d{4}-\d\d-\d\d$/.test(v.to) && typeof v.pid === "string") nv[v.id] = { id: v.id, pid: v.pid, from: v.from, to: v.to, type: v.type }; });
       Object.values(vacs).forEach(v => { if (first && !nv[v.id]) { put("vacations/" + v.id, v); nv[v.id] = v; } }); vacs = nv; ls.set("vacs", vacs); Object.entries(vcfg).forEach(([k, c]) => { if (first && !nc[k]) { put("vacations/cfg_" + k, { id: "cfg_" + k, pid: k, cfg: true, ...c }); nc[k] = c; } }); vcfg = nc; ls.set("vcfg", vcfg); if (!busy()) render(); }, () => {});
   } catch (e) {}
