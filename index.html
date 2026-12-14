@@ -52,6 +52,9 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .cd-d .tm{font-size:13px;opacity:.8}
 .cd-d .lb.off{color:var(--red);font-weight:500}
 .cd-d .ls{display:none}
+.vms{display:grid;gap:2px;margin-top:4px}
+.vm{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:600;line-height:1.3;color:#8a6500;background:#fff4d6;border-radius:6px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm.back{color:#1f7a4d;background:#e6f5ec}.vm svg{width:11px;height:11px;flex:none}
 .cd-d.pay{box-shadow:inset 0 0 0 2px #2e9e6a}
 .cd-d.pay.today{box-shadow:inset 0 0 0 2px #2e9e6a,0 0 0 2px var(--blue)}
 .cd-d .dn{display:flex;align-items:center;gap:6px}
@@ -69,7 +72,7 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .k-office{background:var(--t-office);color:var(--c-office)}.k-home{background:var(--t-home);color:var(--c-home)}.k-night{background:var(--t-night);color:var(--c-night)}.k-vac{background:var(--t-vac);color:var(--c-vac)}
 .cd-d.k-office .dn,.cd-d.k-home .dn,.cd-d.k-vac .dn{color:var(--ink)}.cd-d.k-night .dn{color:#fff}
 .cd-d.we.k-office .dn,.cd-d.we.k-home .dn,.cd-d.we.k-vac .dn{color:var(--red)}.cd-d.we.k-night .dn{color:#ff9a9d}
-@media(max-width:640px){.cal{gap:4px}.cd-d{min-height:70px;padding:6px;border-radius:10px}.cd-d .dn{font-size:15px}.cd-d .tm,.cd-d .who{display:none}.cd-d .lb{font-size:12px}.cd-d .ci{top:5px;right:5px}.paytag span{display:none}.cd-d.pay .ci{display:none}.paytag{padding:1px 3px}.paytag svg{width:13px;height:13px}.cd-d .lf{display:none}.cd-d .ls{display:inline}.cd-d .ci svg{width:12px;height:12px}.cd-d .cm{bottom:4px;right:4px}}
+@media(max-width:640px){.cal{gap:4px}.cd-d{min-height:70px;padding:6px;border-radius:10px}.cd-d .dn{font-size:15px}.cd-d .tm,.cd-d .who{display:none}.cd-d .lb{font-size:12px}.cd-d .ci{top:5px;right:5px}.vm{font-size:0;padding:2px;justify-content:center}.vm svg{width:12px;height:12px}.paytag span{display:none}.cd-d.pay .ci{display:none}.paytag{padding:1px 3px}.paytag svg{width:13px;height:13px}.cd-d .lf{display:none}.cd-d .ls{display:inline}.cd-d .ci svg{width:12px;height:12px}.cd-d .cm{bottom:4px;right:4px}}
 .kline{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut);font-size:14px;margin:12px 0}
 .kline b{color:var(--ink)}
 .seg{display:flex;gap:6px;margin:4px 0 8px}
@@ -389,12 +392,13 @@ function calCell(d, i, now) {
   const t = dayStart(d, i), c = (d.codes[me] || [])[i - 1] || "-", k = kindOf(c, t), vac = !k && (VAC[c] || onVac(me, t));
   const isToday = now >= t && now < t + 864e5, past = now >= t + 864e5, s = SH[c];
   const who = onDay(d, i).map(v => v.p).filter((p, j, a) => a.indexOf(p) === j);
-  const nC = cmtsOn(ymd(t)).length;
+  const nC = cmtsOn(ymd(t)).length, VL = vacList(), vs = VL.filter(v => v.from === t), ve = VL.filter(v => v.to + 864e5 === t);
+  const vacM = vs.map(v => `<span class="vm" title="${esc(person(v.pid).name)}: уходит в отпуск">${ICON.vac}${esc(person(v.pid).short)} → отпуск</span>`).concat(ve.map(v => `<span class="vm back" title="${esc(person(v.pid).name)}: выходит из отпуска">${ICON.vac}${esc(person(v.pid).short)} ← из отпуска</span>`)).join("");
   const lb = k ? `<span class="lb">${esc(s.lb)}</span><span class="tm">${esc(tmS(c, (d.iv.find(x => x.p === me && x.day === i) || {}).sh))}</span>` : vac ? `<span class="lb">Отпуск</span>` : c === "вых" ? `<span class="lb off"><span class="lf">Выходной</span><span class="ls">Вых</span></span>` : `<span class="lb"></span>`;
   const pay = CONFIG.pay[i];
   return `<button class="cd-d${k ? " k-" + k : vac ? " k-vac" : c === "вых" ? " k-offd" : ""}${pay ? " pay" : ""}${isWe(t) ? " we" : ""}${past ? " past" : ""}${isToday ? " today" : ""}" data-open="${i}" aria-label="${i} ${MON[d.m - 1]}, кто на смене">
     <span class="dn">${i}${pay ? `<span class="paytag" title="${esc(pay)}">${CASH}<span>${esc(pay)}</span></span>` : ""}</span>${k ? `<span class="ci">${ICON[k]}</span>` : ""}${lb}
-    <span class="who">${who.map(p => { const a = avOf(p); return `<span style="background:${esc(a.c)}" title="${esc(person(p).name)}">${avIn(a)}</span>`; }).join("")}</span>
+    ${vacM ? `<span class="vms">${vacM}</span>` : ""}<span class="who">${who.map(p => { const a = avOf(p); return `<span style="background:${esc(a.c)}" title="${esc(person(p).name)}">${avIn(a)}</span>`; }).join("")}</span>
     ${nC ? `<span class="cm" title="Комментарии">${nC}</span>` : ""}</button>`;
 }
 function vHome() {
@@ -421,6 +425,7 @@ function renderDay() {
   $("#sheet").innerHTML = `<div class="shd"><button class="xb" data-step="-1" aria-label="Предыдущий день"${i <= 1 ? " disabled" : ""}>‹</button><h2${isWe(t) ? ' style="color:var(--red)"' : ""}>${i} ${MON[d.m - 1]}, ${WD[new Date(t).getDay()]}</h2><button class="xb" data-step="1" aria-label="Следующий день"${i >= d.nd ? " disabled" : ""}>›</button><button class="xb" id="ovclose" aria-label="Закрыть">×</button></div>
     ${groups.map(([g, n]) => { const a = all.filter(v => SH[v.c].per === g); return a.length ? `<h3>${n}</h3><div class="per">${a.map(prow).join("")}</div>` : ""; }).join("") || `<p class="muted">В этот день смен нет.</p>`}
     ${rest ? `<h3>Не работают</h3><div>${rest}</div>` : ""}
+    ${(() => { const VL = vacList(), a = VL.filter(v => v.from === t).map(v => `<div class="small">${esc(person(v.pid).name)} уходит в отпуск до ${esc(dm(v.to))} включительно</div>`), b = VL.filter(v => v.to + 864e5 === t).map(v => `<div class="small">${esc(person(v.pid).name)} выходит из отпуска</div>`); return a.length || b.length ? `<h3>Отпуска</h3>${a.join("")}${b.join("")}` : ""; })()}
     ${hs.length ? `<h3>WhatsApp</h3>${hs.map(h => `<div class="small">${hm(h.at)}: ${h.out ? `<span class="out">−</span> ${esc(devName(h.out))}, ` : ""}<span class="in">+</span> ${esc(devName(h.inn))}${done[h.id] ? " · сделано" : ""}</div>`).join("")}` : ""}
     <h3>Комментарии</h3>
     ${posts.map(c => `<div class="post">${avS(c.pid)}<div><div class="meta"><b style="color:var(--ink)">${esc(person(c.pid).name)}</b><span>${esc(dm(Date.parse(c.at)))}, ${hm(Date.parse(c.at))}</span>${c.pid === me ? `<button data-cdel="${esc(c.id)}">удалить</button>` : ""}</div>${c.text ? `<div class="tx">${esc(c.text)}</div>` : ""}${okImg(c.img) ? `<img alt="Фото" src="${esc(c.img)}">` : ""}</div></div>`).join("") || `<p class="muted small">Пока пусто.</p>`}
