@@ -229,6 +229,8 @@ nav a[aria-current]{background:var(--blue);color:#fff}
 .unl{margin-top:10px;background:var(--sky);border-radius:14px;padding:10px 14px}.unl summary{cursor:pointer;font-weight:600;color:var(--c-offd)}.unl[open] summary{margin-bottom:8px}.unl .picks2{margin-bottom:6px}
 .bin{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:center;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;color:var(--ink)}.bin b{font-weight:600;white-space:normal;line-height:1.1;overflow-wrap:anywhere}.bin em{grid-column:2;font-style:normal;font-size:10px;color:var(--mut);font-weight:500}
 @media(max-width:560px){.bin{grid-template-columns:auto}.bin b{display:none}.bin em{grid-column:1}}.bin .pl{width:14px;height:14px;border-radius:4px}.bin .pl svg{width:9px;height:9px}.bin:first-of-type{margin-top:auto}
+.srcimg{display:block;overflow:auto;border-radius:12px;border:1px solid var(--line);background:#fff}.srcimg img{display:block;width:100%;min-width:640px}
+#ov .sheet:has(.srcimg){width:min(1100px,100%)}
 .ho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ho .t{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
 @media(max-width:560px){.ho{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.ho .t{grid-column:1/-1}}
@@ -487,7 +489,7 @@ function render() {
   if (crop && $("#crc")) drawCrop();
   const sc = $("#tmwrap"), td = sc && sc.querySelector("thead .td"); if (td) sc.scrollLeft = Math.max(0, td.offsetLeft - 140);
   $("#foot").innerHTML = `${P().M.approved ? "График утверждён " + esc(P().M.approved) + "." : "График ещё не утверждён" + (P().M.drafted ? ", составлен " + esc(P().M.drafted) : "") + "."} Время по часам вашего устройства. ${dbOk ? "Аватарки, комментарии, отпуска и отметки общие для всей команды." : "Аватарки, отпуска и отметки сейчас сохраняются только в этом браузере."}`;
-  renderWA(); if (sheetOpen) (sheetMode === "day" ? renderDay() : renderSheet());
+  renderWA(); if (sheetOpen) (sheetMode === "day" ? renderDay() : sheetMode === "img" ? renderSrc() : renderSheet());
   tick();
 }
 
@@ -538,7 +540,7 @@ function vHome() {
   return `<div class="wrap">${stripHtml(curD(), now)}
     <div class="calh"><button class="xb" data-mon="-1" aria-label="Предыдущий месяц"${keys.indexOf(mk) <= 0 ? " disabled" : ""}>‹</button><h2 style="margin-right:0">${esc(d.M.title)}</h2>${d.M.approved ? "" : `<span class="tag" style="background:var(--t-vac);color:var(--c-vac)">не утверждён</span>`}<button class="xb" data-mon="1" aria-label="Следующий месяц"${keys.indexOf(mk) >= keys.length - 1 ? " disabled" : ""}>›</button><span style="margin-right:auto"></span><span class="small muted"><b style="color:var(--ink)">${Math.floor(doneH)}</b> из ${total} ч · ${left} смен впереди</span></div>
     <div class="cal">${["пн","вт","ср","чт","пт","сб","вс"].map((w, j) => `<div class="wd${j > 4 ? " we" : ""}">${w}</div>`).join("")}${cells.join("")}</div>
-    <p class="small muted">Цветом отмечены твои смены. Нажми на день, чтобы увидеть всех на смене и оставить комментарий.</p>
+    <p class="small muted">Цветом отмечены твои смены. Нажми на день, чтобы увидеть всех на смене и оставить комментарий.${SRCIMG[mk] ? ` <button class="linkb" id="srcopen">Исходный график</button>` : ""}</p>
     <details><summary>Допущения в графике</summary><ul>${(d.M.notes || []).map(n => `<li>${esc(n)}</li>`).join("")}<li>Время ${esc(guesses)} предположено по часам из таблицы.</li></ul></details>
   </div>`;
 }
@@ -811,7 +813,10 @@ document.addEventListener("pointerdown", e => { const ws = e.target.closest?.("#
 document.addEventListener("pointermove", e => { if (!wsDrag) return; const dx = e.clientX - wsDrag.x; if (!wsMoved && Math.abs(dx) < 5) return; if (!wsMoved) { wsMoved = true; wsDrag.ws.classList.add("drag"); } wsDrag.ws.scrollLeft = wsDrag.sl - dx; });
 document.addEventListener("pointerup", () => { if (!wsDrag) return; const ws = wsDrag.ws; wsDrag = null; if (wsMoved) { ws.classList.remove("drag"); const w = wsCellW(); ws.scrollTo({ left: Math.round(ws.scrollLeft / w) * w, behavior: "smooth" }); } });
 document.addEventListener("click", e => { if (wsMoved && e.target.closest?.("#wstrip")) { e.stopPropagation(); e.preventDefault(); wsMoved = false; } }, true);
-function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; if (ccrop) { URL.revokeObjectURL(ccrop.url); ccrop = null; } } }
+const SRCIMG = { "2026-12": "sched-2026-12.jpg", "2027-01": "sched-2027-01.jpg" };
+function renderSrc() { $("#sheet").innerHTML = `<div class="shd"><h2>${esc(P().M.title)}: исходный график</h2><button class="xb" id="ovclose" aria-label="Закрыть">×</button></div>
+  <a href="${esc(SRCIMG[mk])}" target="_blank" rel="noopener" class="srcimg"><img src="${esc(SRCIMG[mk])}" alt="Скрин графика ${esc(P().M.title)}"></a><p class="small muted">Нажми на картинку, чтобы открыть её целиком.</p>`; }
+function openSheet(v, mode) { sheetOpen = v; if (mode) sheetMode = mode; $("#ov").classList.toggle("open", v); if (v) { sheetMode === "day" ? renderDay() : sheetMode === "img" ? renderSrc() : renderSheet(); tick(); $("#ov .sheet").scrollTop = 0; $("#ovclose").focus(); } else { draftImg = null; if (ccrop) { URL.revokeObjectURL(ccrop.url); ccrop = null; } } }
 
 function tick() {
   const now = Date.now();
@@ -847,6 +852,7 @@ document.addEventListener("click", e => {
   if (t.id === "avdrop") { const f = $("#avfile"); f.value = ""; f.click(); return; }
   if (t.id === "avdone") { avEdit = null; crop = null; headerInit(); render(); return; }
   if (t.closest("#watog")) { waMin = !waMin; ls.set("waMin", waMin); renderWA(); tick(); return; }
+  if (t.id === "srcopen") { openSheet(true, "img"); return; }
   if (t.id === "waopen") { waScroll = null; waSel = null; waSelH = null; openSheet(true, "wa"); return; }
   if (t.id === "ovclose" || t.id === "ov") { openSheet(false); return; }
   const vdb = t.closest("[data-vd]"); if (vdb) { const v = +vdb.dataset.vd; vMsg = ""; if (!vsel.a || vsel.b) vsel = { a: v, b: null }; else vsel.b = v; render(); return; }
